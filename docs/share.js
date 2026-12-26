@@ -35,7 +35,6 @@ function setDestination(base) {
   qrImage.hidden = true;
   qrImage.removeAttribute("src");
   linkField.value = "";
-  $("#flyer-url").textContent = "";
   $("#flyer-scan").textContent = "";
   $("#download-qr").removeAttribute("href");
   if (!base) return;
@@ -58,7 +57,6 @@ function setDestination(base) {
     shareStatus.textContent = t("qrFailed");
   }
   linkField.value = url.href;
-  $("#flyer-url").textContent = url.href.replace(/^https:\/\//, "");
   $("#flyer-scan").textContent = t(shareItem ? "scanWork" : "scanPage");
   $("#print").hidden = $("#download-qr").hidden = qrImage.hidden;
   $("#send").hidden = typeof navigator.share !== "function";

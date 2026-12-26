@@ -44,7 +44,6 @@
 #flyer-meta { font-weight: 700; font-size: 2.75cqw; line-height: 1.35; }
 #flyer-meta:not(:empty) { margin-bottom: 1.5cqw; }
 #flyer-scan { font-size: 3.1cqw; line-height: 1.32; max-width: 26ch; text-wrap: balance; }
-#flyer-url { font-size: 2.1cqw; line-height: 1.4; margin-top: 1.6cqw; color: var(--sub); }
 #qr { width: 22cqw; height: 22cqw; flex: none; }
 .share-tools { align-self: center; min-width: 0; padding: 66px clamp(24px,3vw,44px) 42px; }
 #sharing-title { font-size: clamp(36px,4vw,50px); line-height: 1.05; margin-bottom: 25px; }
