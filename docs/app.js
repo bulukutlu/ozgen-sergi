@@ -90,6 +90,11 @@ const workLabel = item => number(item) + " · " + title(item);
 const mainTitle = () => exhibition.artist + " — " + local(exhibition.title) + " · " + local(exhibition.kind);
 const routeId = () => byId(location.hash.match(/^#eser-(\d+)$/)?.[1]);
 const picture = item => "paintings/" + item.id + ".webp";
+// Phones get a lighter copy. The full photograph is for large screens,
+// the zoom view and the printed flyer.
+const phone = matchMedia("(max-width: 760px)");
+const lighter = item => "medium/" + item.id + ".webp";
+const fitting = item => phone.matches ? lighter(item) : picture(item);
 
 function label(button, text) {
   button.setAttribute("aria-label", text);
@@ -135,7 +140,10 @@ function showSlide(index) {
   const item = featured[slide];
   const cover = $("#cover");
   const src = picture(item);
-  if (cover.getAttribute("src") !== src) cover.src = src;
+  if (cover.getAttribute("src") !== src) {
+    $("#cover-phone").srcset = lighter(item);
+    cover.src = src;
+  }
   cover.alt = workLabel(item);
   $("#cover-link").href = "#eser-" + item.id;
   label($("#cover-link"), workLabel(item));
@@ -213,8 +221,10 @@ function renderGrid() {
     }
     const caption = make("div", "label");
     const text = make("div");
+    // A work without a photograph already shows its number in the picture box.
+    if (item.hasPhoto) text.append(make("span", "work-number", number(item)));
     text.append(make("span", "work-name", title(item)));
-    const info = [item.hasPhoto && number(item), item.dimensions, item.year, !item.hasPhoto && listMode && t("pending")]
+    const info = [item.year, item.dimensions, !item.hasPhoto && listMode && t("pending")]
       .map(local).filter(Boolean).join(" · ");
     if (info) text.append(make("span", "work-extra", info));
     caption.append(text);
@@ -242,6 +252,48 @@ function setView(list) {
 $("#grid-view").onclick = () => setView(false);
 $("#list-view").onclick = () => setView(true);
 
+// An <img> keeps painting its previous picture until the next file has arrived,
+// which briefly shows the wrong work. A new element starts out empty.
+function emptyImage(old) {
+  const img = document.createElement("img");
+  img.id = old.id;
+  img.alt = "";
+  img.draggable = old.draggable;
+  old.replaceWith(img);
+  return img;
+}
+// Show the grid thumbnail straight away, then the full photograph once it is ready.
+let arriving;
+function showPicture(item) {
+  const view = $("#art-view");
+  if ($("#art").dataset.work === (item.hasPhoto ? item.id : "")) {
+    $("#art").alt = item.hasPhoto ? workLabel(item) : "";
+    return;
+  }
+  const art = emptyImage($("#art"));
+  art.dataset.work = item.hasPhoto ? item.id : "";
+  view.classList.remove("loading", "empty");
+  arriving = null;
+  if (!item.hasPhoto) return;
+  art.alt = workLabel(item);
+  const src = fitting(item);
+  const full = arriving = new Image();
+  full.src = src;
+  if (full.complete && full.naturalWidth) {
+    art.src = src;
+    return;
+  }
+  view.classList.add("loading", "empty");
+  art.onload = () => view.classList.remove("empty");
+  art.src = "thumbs/" + item.id + ".webp";
+  const settle = shown => {
+    if (arriving !== full) return;
+    if (shown) art.src = src;
+    view.classList.remove("loading", "empty");
+  };
+  full.decode().then(() => settle(true), () => settle(false));
+}
+
 // Keep the same set of works while swiping, even if a heart is removed.
 function display(item) {
   if (!detail.open) {
@@ -251,12 +303,7 @@ function display(item) {
   selected = item;
   $("#art-view").hidden = !item.hasPhoto;
   $("#photo-pending").hidden = item.hasPhoto;
-  if (item.hasPhoto) {
-    $("#art").src = picture(item);
-    $("#art").alt = workLabel(item);
-  } else {
-    $("#art").removeAttribute("src");
-  }
+  showPicture(item);
   $("#work-title").textContent = title(item);
   $("#work-medium").textContent = local(item.medium);
   $("#position").textContent = number(item);
@@ -312,10 +359,17 @@ swipe($(".detail-visual"), step);
 function showZoom() {
   if (!selected.hasPhoto) return;
   if (!zoom.open) zoom.showModal();
-  const img = $("#large");
   const panel = $("#enlargement");
+  const src = picture(selected);
+  let img = $("#large");
+  if (img.getAttribute("src") !== src) {
+    img = emptyImage(img);
+    panel.classList.add("loading");
+  }
   img.alt = workLabel(selected);
+  img.onerror = () => panel.classList.remove("loading");
   img.onload = () => {
+    panel.classList.remove("loading");
     const fit = Math.min(panel.clientWidth / img.naturalWidth, panel.clientHeight / img.naturalHeight);
     const w = Math.max(img.naturalWidth, img.naturalWidth * fit * 2);
     img.style.width = w + "px";
@@ -323,7 +377,7 @@ function showZoom() {
     panel.scrollLeft = (panel.scrollWidth - panel.clientWidth) / 2;
     panel.scrollTop = (panel.scrollHeight - panel.clientHeight) / 2;
   };
-  img.src = picture(selected);
+  img.src = src;
 }
 const panel = $("#enlargement");
 panel.onpointerdown = event => {

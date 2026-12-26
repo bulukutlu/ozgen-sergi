@@ -40,7 +40,7 @@ function whatsappLink(base, item) {
     const technique = medium[0] + medium.slice(1).toLocaleLowerCase(lang);
     lines.push("*" + title(item) + "* · " + number(item),
       "_" + exhibition.artist + " · " + show + "_", "",
-      technique + " · " + local(item.dimensions));
+      [technique, local(item.dimensions), item.year].filter(Boolean).join(" · "));
   } else {
     lines.push("*" + show + "*", "_" + exhibition.artist + " · " + local(exhibition.kind) + "_", "",
       "*" + local(exhibition.dates) + "*", t("opening") + " · " + local(exhibition.opening), "",
@@ -92,7 +92,10 @@ function openShare(item = null) {
   shareItem = item;
   const art = item || featured[slide];
   $("#sharing-title").textContent = t(item ? "shareWork" : "sharePage");
-  const image = $("#flyer-art");
+  // A phone has not fetched the full photograph yet, so start from an empty
+  // image rather than leave the last flyer's painting in place meanwhile.
+  let image = $("#flyer-art");
+  if (art.hasPhoto && image.getAttribute("src") !== picture(art)) image = emptyImage(image);
   image.hidden = !art.hasPhoto;
   $("#flyer-work").hidden = art.hasPhoto;
   if (art.hasPhoto) {
