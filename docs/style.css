@@ -118,18 +118,34 @@ h2 { font-size: clamp(48px,4.5vw,82px); }
 /* Reserve a whole row for the image before the browser fetches it.
    Captions and buttons stay in normal flow, independent of image size. */
 .picture { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; width: 100%; aspect-ratio: 1; }
-.picture img { max-height: 100%; min-height: 0; min-width: 0; object-fit: contain; transition: transform .38s; }
+.picture img { grid-area: 1 / 1; max-height: 100%; min-height: 0; min-width: 0; object-fit: contain; transition: transform .38s; }
 .piece[data-id="01"] img { clip-path: ellipse(46% 47.85% at 49.28% 50.2%); }
-/* A soft shadow lifts each canvas off the wall. Set on the wrapper, it follows
-   the round painting and Dönence's frame, which clip the image itself. */
-.piece:not(.pending) .picture { filter: drop-shadow(0 1px 1px #2b241a52) drop-shadow(0 5px 6px #2b241a5c); }
-.row:not(.pending) .picture { filter: drop-shadow(0 1px 1px #2b241a47) drop-shadow(0 3px 3px #2b241a47); }
+/* A soft shadow lifts each canvas off the wall. It is a box-shadow rather than
+   a filter: mobile Safari leaves a filter shadow cropped until it repaints. */
+.piece { --wall: 0 1px 2px #2b241a52, 0 5px 12px #2b241a5c; }
+.row { --wall: 0 1px 2px #2b241a47, 0 3px 6px #2b241a47; }
+.picture img { box-shadow: var(--wall); }
+/* A clipped image cuts off its own shadow, so the round canvas gets a disc of
+   the same outline behind it. --w is the width the image takes in its cell. */
+.piece[data-id="01"] .picture { container-type: size; isolation: isolate; --w: min(100cqw, 100cqh * 1500 / 1451, 480px); }
+.piece[data-id="01"] .picture::before {
+  content: ""; grid-area: 1 / 1; z-index: -1; border-radius: 50%; box-shadow: var(--wall); transition: transform .38s;
+  width: calc(var(--w) * .92); height: calc(var(--w) * 1451 / 1500 * .957);
+  translate: calc(var(--w) * -.0072) calc(var(--w) * 1451 / 1500 * .002);
+}
 /* Dönence has a white paper margin. Frame the same painted area in all views. */
 img[src$="/13.webp"] { --frame: inset(6.2% 9.25% 6.55% 10.35%); object-view-box: var(--frame); }
 #art[src$="/13.webp"], #flyer-art[src$="/13.webp"] { width: auto; height: auto; margin: auto; }
 #flyer-art[src$="/13.webp"] { max-height: 100%; }
 @supports not (object-view-box: inset(1%)) {
   img[src$="/13.webp"] { clip-path: var(--frame); }
+  /* The same stand-in shadow, for the rectangle that the frame leaves visible. */
+  .piece[data-id="13"] .picture { container-type: size; isolation: isolate; --w: min(100cqw, 100cqh * 1317 / 1687, 480px); }
+  .piece[data-id="13"] .picture::before {
+    content: ""; grid-area: 1 / 1; z-index: -1; box-shadow: var(--wall); transition: transform .38s;
+    width: calc(var(--w) * .804); height: calc(var(--w) * 1687 / 1317 * .8725);
+    translate: calc(var(--w) * .0055) calc(var(--w) * 1687 / 1317 * -.00175);
+  }
 }
 .collection:not(.filtered) .piece:not(.row):nth-child(-n+4) .picture { aspect-ratio: 4 / 3; }
 .collection:not(.filtered) .piece:not(.row):is(:nth-child(n+9):nth-child(-n+16), :nth-child(n+21)) .picture { aspect-ratio: 3 / 4; }
@@ -217,7 +233,7 @@ dd { text-align: right; }
   .discover:hover { background: var(--clay); }
   .discover:hover .icon { transform: translateY(3px); }
   .circle:hover { background: var(--ink); color: white; }
-  .piece a:hover .picture img { transform: translateY(-4px); }
+  .piece a:hover .picture img, .piece a:hover .picture::before { transform: translateY(-4px); }
   .piece a:hover + .piece-footer .work-name { color: var(--clay); }
 }
 @media (min-width: 1800px) {
