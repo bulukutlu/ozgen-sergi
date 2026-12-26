@@ -1,0 +1,109 @@
+#share-page { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+#share-page .icon { width: 19px; }
+#share-page:hover, #download-qr:hover { color: var(--clay); }
+#sharing {
+  width: min(94vw, 940px);
+  height: fit-content;
+  max-height: 94dvh;
+  margin: auto;
+  border-radius: 6px;
+}
+#sharing::backdrop { background: rgb(21 20 17 / 58%); }
+#share-close { position: absolute; top: 12px; right: 12px; z-index: 1; }
+.share-layout { display: grid; grid-template-columns: 54fr 46fr; }
+.paper-surround { background: #eae6dd; padding: clamp(24px,3.1vw,52px); display: grid; place-items: center; }
+#flyer {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 210 / 297;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  background: white;
+  color: #201f19;
+  box-shadow: 0 6px 20px #342d1c14;
+}
+.flyer-heading { margin: 7cqw 7cqw 4cqw; }
+#flyer-title { font-size: 2.15cqw; gap: 2.5cqw; }
+#flyer-title::before { width: 7cqw; height: .3cqw; }
+#flyer h2 { font-size: 13cqw; margin-top: 2cqw; line-height: 1.09; }
+.flyer-image { margin-inline: 7cqw; min-height: 0; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); }
+#flyer-art { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.flyer-caption {
+  margin: 4.2cqw 7cqw 5cqw;
+  padding-top: 3.2cqw;
+  border-top: .2cqw solid var(--faint);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2cqw;
+  min-height: 22cqw;
+  overflow-wrap: anywhere;
+}
+#flyer-meta { font-weight: 700; font-size: 2.75cqw; line-height: 1.35; }
+#flyer-meta:not(:empty) { margin-bottom: 1.5cqw; }
+#flyer-scan { font-size: 3.1cqw; line-height: 1.32; max-width: 26ch; text-wrap: balance; }
+#flyer-url { font-size: 2.1cqw; line-height: 1.4; margin-top: 1.6cqw; color: var(--sub); }
+#qr { width: 22cqw; height: 22cqw; flex: none; }
+.share-tools { align-self: center; min-width: 0; padding: 66px clamp(24px,3vw,44px) 42px; }
+#sharing-title { font-size: clamp(36px,4vw,50px); line-height: 1.05; margin-bottom: 25px; }
+#url-form label { font-weight: 700; font-size: 13px; }
+#url-form div { display: flex; margin-top: 8px; gap: 8px; }
+#url-form button { padding: 0 13px; font-size: 13px; color: #fff; background: var(--ink); border-radius: 5px; }
+#url-message, #result { font-size: 13px; color: var(--sub); line-height: 1.55; }
+#url-message { margin: 10px 0 18px; }
+#sharing input {
+  font: 500 14px/1.5 Manrope, sans-serif; color: inherit; background: transparent;
+  border: 1px solid #c9c5ba; padding: 11px; border-radius: 4px; min-width: 0; width: 100%;
+}
+.share-options { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 5px; }
+.share-options button { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 600; font-size: 14px; }
+.share-options .icon { width: 18px; }
+#print { margin: 23px 0 16px; width: 100%; gap: 12px; justify-content: center; }
+#download-qr { display: block; text-align: center; text-decoration: underline; text-underline-offset: 4px; font-size: 13px; padding-block: 6px; }
+@media(max-width:760px) {
+  #share-page span { display: none; }
+  #share-page .icon { width: 20px; }
+  #sharing { width: min(100%, 480px); max-height: 100dvh; }
+  .share-layout { display: flex; flex-direction: column; }
+  .share-tools { width: 100%; padding: 22px 24px; order: -1; }
+  #share-close { top: 13px; right: 12px; }
+  #sharing-title { font-size: 34px; margin: 0 36px 16px 0; }
+  #sharing input { font-size: 16px; }
+  #url-message { margin-bottom: 10px; }
+  #print { margin: 10px 0; }
+  .paper-surround { padding: 22px max(22px, calc((100% - 306px)/2)); }
+  #share-close { background: var(--paper); border-radius: 50%; }
+}
+@media(max-width:650px) {
+  nav { gap: 15px; }
+}
+@media(max-width:550px) {
+  nav { gap: clamp(12px,4.5vw,21px); }
+}
+@media(max-width:370px) {
+  nav { gap: 11px; }
+  .language { padding-left: 8px; gap: 4px; }
+  .saved-count { left: 12px; top: -1px; right: auto; }
+}
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html:has(#sharing[open]), body:has(#sharing[open]) { overflow: visible; width: 210mm; height: auto; background: white; }
+  body:has(#sharing[open]) > :not(#sharing),
+  #share-close, .share-tools, dialog::backdrop { display: none !important; }
+  #sharing[open], .share-layout, .paper-surround {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    background: white;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    border-radius: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #flyer { width: 209.5mm; height: 296.3mm; box-shadow: none; break-inside: avoid; }
+}

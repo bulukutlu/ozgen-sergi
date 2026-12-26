@@ -1,0 +1,381 @@
+"use strict";
+
+const translations = {
+  tr: {
+    show: "Sergi", menu: "Ana menü", works: "Eserler", work: "Eser", favorites: "Favorilerim",
+    explore: "Eserleri keşfet", skip: "Eserlere geç", all: "Tüm eserler", top: "Başa dön",
+    featured: "Öne çıkan eserler", prev: "Önceki eser", next: "Sonraki eser",
+    grid: "Izgara görünümü", list: "Liste görünümü", close: "Kapat", expand: "Yakından incele",
+    add: "Favorilere ekle", remove: "Favorilerden çıkar", share: "Paylaş",
+    empty: "Beğendiğiniz eserleri kalp simgesine dokunarak bu cihazda saklayabilirsiniz.",
+    copied: "Bağlantı kopyalandı.", manual: "Paylaşmak için bağlantıyı kopyalayın.",
+    medium: "Teknik", dimensions: "Ölçüler", price: "Fiyat", year: "Yıl", inquire: "Eser hakkında bilgi alın",
+    sharePage: "Sergiyi paylaş", shareWork: "Eseri paylaş", link: "Paylaşım bağlantısı",
+    copy: "Kopyala", print: "Afişi yazdır / PDF", downloadQr: "QR kodunu indir (SVG)",
+    scanPage: "Sergiyi keşfetmek için QR kodunu okutun.",
+    scanWork: "Eseri incelemek için QR kodunu okutun.",
+    publicUrl: "Serginin yayın adresi", apply: "Uygula",
+    setup: "Yerel önizlemedesiniz. QR kodu ve paylaşım bağlantısı için serginin herkese açık adresini girin. Canlı sitede bu adres otomatik belirlenir.",
+    checkUrl: "Yazdırmadan önce bağlantıyı telefonunuzda deneyin.",
+    invalidUrl: "Serginin herkese açık HTTPS adresini girin.",
+    qrFailed: "QR kodu oluşturulamadı. Adresi kontrol edin.",
+    printFailed: "Görsel yüklenemedi. Sayfayı yenileyip tekrar deneyin."
+  },
+  en: {
+    show: "Exhibition", menu: "Main navigation", works: "Works", work: "Work", favorites: "Favorites",
+    explore: "Explore the works", skip: "Skip to works", all: "All works", top: "Back to top",
+    featured: "Featured works", prev: "Previous work", next: "Next work",
+    grid: "Grid view", list: "List view", close: "Close", expand: "View detail",
+    add: "Add to favorites", remove: "Remove from favorites", share: "Share",
+    empty: "Tap the heart on a work to save it here on this device.",
+    copied: "Link copied.", manual: "Copy this link to share the work.",
+    medium: "Medium", dimensions: "Dimensions", price: "Price", year: "Year", inquire: "Ask about this work",
+    sharePage: "Share exhibition", shareWork: "Share artwork", link: "Share link",
+    copy: "Copy link", print: "Print flyer / PDF", downloadQr: "Download QR code (SVG)",
+    scanPage: "Scan the QR code to explore the exhibition.",
+    scanWork: "Scan the QR code to view this work.",
+    publicUrl: "Public exhibition URL", apply: "Apply",
+    setup: "This is a local preview. Enter the public exhibition URL to generate the QR code and sharing link. The live site uses its own address automatically.",
+    checkUrl: "Test the link on your phone before printing.",
+    invalidUrl: "Enter the public HTTPS address of the exhibition.",
+    qrFailed: "Could not generate the QR code. Check the address.",
+    printFailed: "The image could not load. Refresh the page and try again."
+  }
+};
+const $ = selector => document.querySelector(selector);
+const $$ = selector => document.querySelectorAll(selector);
+const make = (tag, className, content) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (content) el.textContent = content;
+  return el;
+};
+const storagePrefix = "ozgen-ulukutlu:";
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(storagePrefix + key)) ?? fallback; }
+  catch { return fallback; }
+}
+function write(key, value) {
+  try { localStorage.setItem(storagePrefix + key, JSON.stringify(value)); }
+  catch { /* Selection still works in memory when storage is blocked. */ }
+}
+const works = artworks.map(item => ({ ...item, ...artworkDetails[item.id] }));
+const byId = id => works.find(item => item.id === id);
+const featured = exhibition.featured.map(byId).filter(Boolean);
+const savedIds = read("favorites", []);
+const favorites = new Set(Array.isArray(savedIds) ? savedIds.filter(byId) : []);
+const gallery = $("#gallery");
+const detail = $("#detail");
+const zoom = $("#zoom");
+const queryLang = new URLSearchParams(location.search).get("lang");
+let lang = (queryLang || read("lang", "tr")) === "en" ? "en" : "tr";
+let slide = 0;
+let listMode = read("list", false) === true;
+let onlyFavorites = false;
+let selected = null;
+let browsing = works;
+
+const t = key => translations[lang][key];
+const local = value => typeof value === "object" && value ? value[lang] || value.tr || value.en : value;
+const number = item => t("work") + " " + item.id;
+const title = item => local(item.title) || number(item);
+const mainTitle = () => exhibition.artist + " — " + local(exhibition.title);
+const routeId = () => byId(location.hash.match(/^#eser-(\d+)$/)?.[1]);
+const picture = item => "paintings/" + item.id + ".webp";
+
+function label(button, text) {
+  button.setAttribute("aria-label", text);
+  button.title = text;
+}
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = mainTitle();
+  $$("[data-text]").forEach(el => el.textContent = t(el.dataset.text));
+  $$("[data-label]").forEach(el => label(el, t(el.dataset.label)));
+  $$("[data-lang]").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.lang === lang));
+  $$(".artist-name").forEach(el => el.textContent = exhibition.artist);
+  $("#show-title").textContent = local(exhibition.title);
+  const [first, ...rest] = exhibition.artist.split(" ");
+  $("#artist").replaceChildren(make("span", "", first), " ", make("span", "", rest.join(" ")));
+  $("#dates").textContent = local(exhibition.dates);
+  $("#venue").textContent = local(exhibition.venue);
+  $(".event").hidden = !local(exhibition.dates) && !local(exhibition.venue);
+  $(".contact").hidden = !exhibition.email;
+  $(".contact").textContent = exhibition.email;
+  $(".contact").href = "mailto:" + exhibition.email;
+  showSlide(slide);
+  renderGrid();
+}
+$$("[data-lang]").forEach(btn => btn.addEventListener("click", () => {
+  if (lang === btn.dataset.lang) return;
+  lang = btn.dataset.lang;
+  write("lang", lang);
+  if (location.protocol !== "file:") {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(history.state, "", url);
+  }
+  translate();
+}));
+
+// Featured crops link to the complete, uncropped photographs.
+featured.forEach((item, index) => {
+  const button = make("button");
+  button.addEventListener("click", () => showSlide(index));
+  $(".slides").append(button);
+});
+function showSlide(index) {
+  slide = (index + featured.length) % featured.length;
+  const item = featured[slide];
+  const cover = $("#cover");
+  const src = picture(item);
+  if (cover.getAttribute("src") !== src) cover.src = src;
+  cover.alt = local(item.description);
+  $("#cover-link").href = "#eser-" + item.id;
+  label($("#cover-link"), title(item));
+  $$(".slides button").forEach((button, i) => {
+    label(button, title(featured[i]));
+    button.setAttribute("aria-pressed", slide === i);
+  });
+}
+$("#hero-next").onclick = () => showSlide(slide + 1);
+$("#hero-prev").onclick = () => showSlide(slide - 1);
+
+function updateFavorite(btn, item) {
+  const active = favorites.has(item.id);
+  const action = t(active ? "remove" : "add");
+  btn.setAttribute("aria-pressed", active);
+  label(btn, action + " · " + title(item));
+  if (btn.querySelector("span")) btn.querySelector("span").textContent = action;
+}
+function updateCount() {
+  $(".saved-count").textContent = favorites.size;
+  $(".saved-count").hidden = !favorites.size;
+  $(".favorites-link").classList.toggle("has-items", favorites.size > 0);
+  label($(".favorites-link"), t("favorites") + " (" + favorites.size + ")");
+}
+function toggleFavorite(item) {
+  if (favorites.has(item.id)) favorites.delete(item.id);
+  else favorites.add(item.id);
+  write("favorites", [...favorites]);
+  if (detail.open) updateFavorite($("#detail-save"), item);
+  if (onlyFavorites) {
+    renderGrid();
+  } else {
+    updateCount();
+    updateFavorite(gallery.querySelector('[data-id="' + item.id + '"] button'), item);
+  }
+}
+function renderGrid() {
+  const items = onlyFavorites ? works.filter(item => favorites.has(item.id)) : works;
+  $("#section-name").textContent = t(onlyFavorites ? "favorites" : "works");
+  $("#total").textContent = items.length;
+  $(".collection").classList.toggle("filtered", onlyFavorites);
+  $("#all-works").hidden = !onlyFavorites;
+  $("#empty").hidden = items.length > 0;
+  updateCount();
+  const fragment = document.createDocumentFragment();
+  for (const item of items) {
+    const card = make("article", "piece");
+    card.dataset.id = item.id;
+    const link = make("a");
+    link.href = "#eser-" + item.id;
+    link.setAttribute("aria-label", title(item));
+    const wrap = make("div", "picture");
+    const img = new Image();
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = "thumbs/" + item.id + ".webp";
+    img.alt = local(item.description);
+    wrap.append(img);
+    const caption = make("div", "label");
+    const text = make("div");
+    text.append(make("span", "work-name", title(item)));
+    const info = [item.title && local(item.title) && number(item), item.medium, item.dimensions, item.year]
+      .map(local).filter(Boolean).join(" · ");
+    if (info) text.append(make("span", "work-extra", info));
+    caption.append(text);
+    if (local(item.price)) caption.append(make("span", "price", local(item.price)));
+    link.append(wrap);
+    const button = make("button", "save favorite");
+    button.append($(".favorites-link .icon").cloneNode(true));
+    updateFavorite(button, item);
+    button.onclick = () => toggleFavorite(item);
+    const footer = make("div", "piece-footer");
+    footer.append(caption, button);
+    card.append(link, footer);
+    fragment.append(card);
+  }
+  gallery.replaceChildren(fragment);
+  setView(listMode);
+}
+function setView(list) {
+  listMode = list;
+  gallery.classList.toggle("as-list", list);
+  $$(".piece").forEach(card => card.classList.toggle("row", list));
+  $("#grid-view").setAttribute("aria-pressed", !list);
+  $("#list-view").setAttribute("aria-pressed", list);
+}
+$("#grid-view").onclick = () => { setView(false); write("list", false); };
+$("#list-view").onclick = () => { setView(true); write("list", true); };
+
+// Keep the same set of works while swiping, even if a heart is removed.
+function display(item) {
+  if (!detail.open) {
+    browsing = onlyFavorites && favorites.has(item.id) ? works.filter(w => favorites.has(w.id)) : works;
+  }
+  if (!browsing.includes(item)) browsing = works;
+  selected = item;
+  $("#art").src = picture(item);
+  $("#art").alt = local(item.description);
+  $("#work-title").textContent = title(item);
+  $("#description").textContent = local(item.description);
+  $("#position").textContent = String(browsing.indexOf(item) + 1).padStart(2, "0") + " / " + browsing.length;
+  $(".pagination").hidden = browsing.length < 2;
+  const facts = $("#facts");
+  facts.replaceChildren();
+  for (const key of ["year", "medium", "dimensions", "price"]) {
+    const value = local(item[key]);
+    if (!value) continue;
+    const row = make("div");
+    row.append(make("dt", "", t(key)), make("dd", "", value));
+    facts.append(row);
+  }
+  $("#inquire").hidden = !exhibition.email;
+  $("#inquire").href = "mailto:" + exhibition.email + "?subject=" + encodeURIComponent(number(item) + " — " + exhibition.artist);
+  updateFavorite($("#detail-save"), item);
+  document.title = title(item) + " — " + exhibition.artist;
+  if (!detail.open) detail.showModal();
+  detail.scrollTop = 0;
+}
+function step(delta) {
+  const index = (browsing.indexOf(selected) + delta + browsing.length) % browsing.length;
+  const item = browsing[index];
+  history.replaceState(history.state, "", "#eser-" + item.id);
+  display(item);
+}
+$("#previous").onclick = () => step(-1);
+$("#next").onclick = () => step(1);
+$("#detail-save").onclick = () => toggleFavorite(selected);
+detail.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+function swipe(el, next) {
+  let start;
+  el.addEventListener("touchstart", e => {
+    start = e.touches.length === 1 ? e.touches[0] : null;
+  }, { passive: true });
+  el.addEventListener("touchend", e => {
+    if (!start || e.touches.length) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) {
+      if (e.cancelable) e.preventDefault();
+      next(dx < 0 ? 1 : -1);
+    }
+  }, { passive: false });
+}
+swipe($("#cover-link"), d => showSlide(slide + d));
+swipe($("#art-view"), step);
+
+function showZoom() {
+  if (!zoom.open) zoom.showModal();
+  const img = $("#large");
+  const panel = $("#enlargement");
+  img.alt = local(selected.description);
+  img.onload = () => {
+    const fit = Math.min(panel.clientWidth / img.naturalWidth, panel.clientHeight / img.naturalHeight);
+    const w = Math.max(img.naturalWidth, img.naturalWidth * fit * 2);
+    img.style.width = w + "px";
+    img.style.marginTop = Math.max(0, (panel.clientHeight - w * img.naturalHeight / img.naturalWidth) / 2) + "px";
+    panel.scrollLeft = (panel.scrollWidth - panel.clientWidth) / 2;
+    panel.scrollTop = (panel.scrollHeight - panel.clientHeight) / 2;
+  };
+  img.src = picture(selected);
+}
+const panel = $("#enlargement");
+panel.onpointerdown = event => {
+  if (event.pointerType !== "mouse") return;
+  panel.setPointerCapture(event.pointerId);
+  const x = panel.scrollLeft + event.clientX;
+  const y = panel.scrollTop + event.clientY;
+  panel.onpointermove = move => { panel.scrollTo(x - move.clientX, y - move.clientY); };
+  panel.onlostpointercapture = () => { panel.onpointermove = null; };
+};
+$("#art-view").onclick = () => {
+  history.pushState({ ...history.state, zoom: true }, "", location.hash);
+  showZoom();
+};
+$("#shrink").onclick = () => history.back();
+zoom.oncancel = e => { e.preventDefault(); history.back(); };
+
+// Hash links work on file URLs and under a GitHub Pages repository prefix.
+function navigate(hash) {
+  const item = byId(hash.match(/^#eser-(\d+)$/)?.[1]);
+  if (item) {
+    history.pushState({ panel: true, favorites: onlyFavorites }, "", hash);
+    display(item);
+    return;
+  }
+  if (location.hash !== hash) history.pushState({}, "", hash);
+  if (onlyFavorites !== (hash === "#favoriler")) {
+    onlyFavorites = hash === "#favoriler";
+    renderGrid();
+  }
+  if (hash === "#sergi") window.scrollTo({ top: 0 });
+  else $("#eserler").scrollIntoView();
+  markSection();
+}
+function markSection() {
+  const inWorks = $("#eserler").getBoundingClientRect().top <= $(".mast").offsetHeight + 35;
+  $(".top-link").classList.toggle("current", !inWorks);
+  $(".works-link").classList.toggle("current", inWorks && !onlyFavorites);
+  $(".favorites-link").classList.toggle("current", inWorks && onlyFavorites);
+}
+function route() {
+  const item = routeId();
+  if (!history.state?.zoom && zoom.open) zoom.close();
+  const filtered = location.hash === "#favoriler" || !!(item && history.state?.favorites);
+  if (onlyFavorites !== filtered) {
+    onlyFavorites = filtered;
+    renderGrid();
+  }
+  if (item) {
+    if (item !== selected || !detail.open) display(item);
+    if (history.state?.zoom) showZoom();
+  } else {
+    if (detail.open) detail.close();
+    document.title = mainTitle();
+    selected = null;
+  }
+  markSection();
+}
+function closeDetail() {
+  if (history.state?.panel) history.back();
+  else {
+    const link = gallery.querySelector('[data-id="' + selected.id + '"] a');
+    history.replaceState({}, "", "#eserler");
+    route();
+    link?.focus({ preventScroll: true });
+    link?.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+}
+$("#close").onclick = closeDetail;
+detail.oncancel = e => { e.preventDefault(); closeDetail(); };
+$("#all-works").onclick = () => navigate("#eserler");
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#']");
+  if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(a.hash);
+  if (a.classList.contains("skip")) $("#eserler").focus({preventScroll: true});
+});
+window.addEventListener("scroll", markSection, { passive: true });
+window.addEventListener("popstate", route);
+translate();
+route();
+if (location.hash === "#favoriler" || location.hash === "#eserler") {
+  $("#eserler").scrollIntoView({ behavior: "instant" });
+}

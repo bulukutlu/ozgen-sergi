@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="description" content="Özgen Ulukutlu’nun kişisel resim sergisindeki eserleri keşfedin.">
+  <title>Özgen Ulukutlu — Kişisel Resim Sergisi</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="share.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="vendor/qrcode.js"></script>
+  <script defer src="share.js"></script>
+</head>
+<body id="sergi">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.8a5.4 5.4 0 0 0-7.6 0l-.9.95-.9-.95a5.4 5.4 0 0 0-7.6 7.7l8.5 8 8.5-8a5.45 5.45 0 0 0 0-7.7Z"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h8.5v8.5H2zm11.5 0H22v8.5h-8.5zM2 13.5h8.5V22H2zm11.5 0H22V22h-8.5z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path stroke-width="2" d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M4.5 4.5l15 15M4.5 19.5l15-15"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2m-4.5 4.5L12 2l4.5 4.5M6 10H4v11h16V10h-2"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM18 10.5h1"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  </svg>
+  <a class="skip" href="#eserler" data-text="skip">Eserlere geç</a>
+  <header class="mast">
+    <div class="container nav">
+      <a href="#sergi" class="signature" aria-label="Özgen Ulukutlu">Özgen</a>
+      <nav aria-label="Ana menü" data-label="menu">
+        <a href="#sergi" class="top-link current" data-text="show">Sergi</a>
+        <a href="#eserler" class="works-link" data-text="works">Eserler</a>
+        <a href="#favoriler" class="favorites-link" data-label="favorites">
+          <svg class="icon"><use href="#i-heart"/></svg><span data-text="favorites">Favorilerim</span><span class="saved-count" hidden></span>
+        </a>
+        <button type="button" id="share-page" aria-haspopup="dialog" data-label="sharePage">
+          <svg class="icon"><use href="#i-share"/></svg><span data-text="share">Paylaş</span>
+        </button>
+        <div class="language">
+          <button type="button" lang="tr" aria-label="Türkçe" aria-pressed="true" data-lang="tr">TR</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" lang="en" aria-label="English" aria-pressed="false" data-lang="en">EN</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="artist">
+      <div class="intro">
+        <p class="eyebrow" id="show-title">Kişisel Resim Sergisi</p>
+        <h1 id="artist">Özgen<br>Ulukutlu</h1>
+        <div class="event" hidden><p id="dates"></p><p id="venue"></p></div>
+        <a class="discover" href="#eserler"><span data-text="explore">Eserleri keşfet</span><svg class="icon"><use href="#i-down"/></svg></a>
+      </div>
+      <div class="feature" role="group" data-label="featured" aria-label="Öne çıkan eserler">
+        <a id="cover-link" href="#eser-06">
+          <img id="cover" src="paintings/06.webp" alt="" fetchpriority="high">
+        </a>
+        <div class="slide-controls">
+          <div class="slides"></div>
+          <button type="button" class="circle" id="hero-prev" data-label="prev"><svg class="icon"><use href="#i-left"/></svg></button>
+          <button type="button" class="circle" id="hero-next" data-label="next"><svg class="icon"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="eserler" class="container collection" aria-labelledby="works-heading" tabindex="-1">
+      <div class="section-top">
+        <h2 id="works-heading"><span id="section-name">Eserler</span><sup id="total">25</sup></h2>
+        <div class="view-controls">
+          <button type="button" id="all-works" hidden data-text="all">Tüm eserler</button>
+          <button type="button" id="grid-view" data-label="grid" aria-pressed="true"><svg class="icon"><use href="#i-grid"/></svg></button>
+          <button type="button" id="list-view" data-label="list" aria-pressed="false"><svg class="icon"><use href="#i-list"/></svg></button>
+        </div>
+      </div>
+      <div id="empty" hidden>
+        <svg class="icon"><use href="#i-heart"/></svg>
+        <p data-text="empty"></p>
+        <a href="#eserler" data-text="all"></a>
+      </div>
+      <div class="works" id="gallery"></div>
+      <noscript>Bu sergiyi görüntülemek için JavaScript’i etkinleştirin. Please enable JavaScript to view the exhibition.</noscript>
+    </section>
+  </main>
+  <footer class="container">
+    <span>© <span class="artist-name">Özgen Ulukutlu</span></span>
+    <a class="contact" hidden></a>
+    <a href="#sergi"><span data-text="top">Başa dön</span><svg class="icon"><use href="#i-down"/></svg></a>
+  </footer>
+
+  <dialog id="detail" aria-labelledby="work-title">
+    <div class="detail-top">
+      <span class="artist-name">Özgen Ulukutlu</span>
+      <button type="button" class="plain-icon" id="close" data-label="close" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="detail-content">
+      <button type="button" id="art-view" data-label="expand"><img alt="" id="art"><svg class="icon"><use href="#i-zoom"/></svg></button>
+      <div class="information">
+        <div class="pagination">
+          <button type="button" class="circle" id="previous" data-label="prev"><svg class="icon"><use href="#i-left"/></svg></button>
+          <span id="position"></span>
+          <button type="button" class="circle" id="next" data-label="next"><svg class="icon"><use href="#i-right"/></svg></button>
+        </div>
+        <div class="info-copy" aria-live="polite">
+          <h2 id="work-title"></h2>
+          <p id="description"></p>
+          <dl id="facts"></dl>
+        </div>
+        <div class="actions">
+          <button type="button" class="favorite" id="detail-save"><svg class="icon"><use href="#i-heart"/></svg><span></span></button>
+          <button type="button" id="share" aria-haspopup="dialog" data-label="share"><svg class="icon"><use href="#i-share"/></svg><span data-text="share">Paylaş</span></button>
+        </div>
+        <a id="inquire" hidden data-text="inquire"></a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="zoom" data-label="expand">
+    <div id="enlargement"><img alt="" id="large" draggable="false"></div>
+    <button type="button" class="circle" id="shrink" data-label="close" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+  </dialog>
+  <dialog id="sharing" aria-labelledby="sharing-title">
+    <button type="button" class="plain-icon" id="share-close" data-label="close" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="share-layout">
+      <div class="paper-surround">
+        <article id="flyer">
+          <div class="flyer-heading">
+            <p class="eyebrow" id="flyer-title"></p>
+            <h2 class="artist-name"></h2>
+          </div>
+          <div class="flyer-image"><img id="flyer-art" alt=""></div>
+          <div class="flyer-caption">
+            <div>
+              <p id="flyer-meta"></p>
+              <p id="flyer-scan"></p>
+              <p id="flyer-url" dir="ltr"></p>
+            </div>
+            <img id="qr" alt="QR" hidden>
+          </div>
+        </article>
+      </div>
+      <div class="share-tools">
+        <h2 id="sharing-title"></h2>
+        <div id="local-setup" hidden>
+          <form id="url-form">
+            <label for="public-url" data-text="publicUrl"></label>
+            <div>
+              <input id="public-url" type="url" placeholder="https://…" required maxlength="400" dir="ltr" autocomplete="off" aria-describedby="url-message">
+              <button type="submit" data-text="apply"></button>
+            </div>
+            <p id="url-message" role="status"></p>
+          </form>
+        </div>
+        <div id="share-ready" hidden>
+          <input readonly id="share-url" data-label="link" dir="ltr">
+          <div class="share-options">
+            <button type="button" id="copy"><svg class="icon"><use href="#i-copy"/></svg><span data-text="copy"></span></button>
+            <button type="button" id="send"><svg class="icon"><use href="#i-share"/></svg><span data-text="share"></span></button>
+          </div>
+          <p id="result" role="status"></p>
+          <button type="button" id="print" class="discover"><svg class="icon"><use href="#i-print"/></svg><span data-text="print"></span></button>
+          <a id="download-qr" download data-text="downloadQr"></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

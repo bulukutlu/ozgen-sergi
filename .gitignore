@@ -1,0 +1,15 @@
+# Private camera files, WhatsApp exports, review material and working copies
+/*.jpeg
+/*.jpg
+/*.heic
+/*.HEIC
+/*.JPEG
+/*.JPG
+/*.png
+/paintings/
+/photo-review/
+/originals/
+/retakes/
+/preview/
+.DS_Store
+node_modules/
