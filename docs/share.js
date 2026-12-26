@@ -28,6 +28,29 @@ const shareStatus = $("#result");
 let shareItem;
 let previewDirectory = liveDirectory ? "" : publicDirectory(read("shareDirectory", ""));
 
+function whatsappLink(base, item) {
+  // A fragment alone can't identify a painting to a link preview crawler.
+  // Each static preview opens the matching #eser link in the gallery.
+  const url = new URL(item ? "eser/" + item.id + "/" : lang === "en" ? "en/" : "", base);
+  const show = local(exhibition.title);
+  const lines = [];
+  if (item) {
+    if (lang === "en") url.searchParams.set("lang", lang);
+    const medium = local(item.medium);
+    const technique = medium[0] + medium.slice(1).toLocaleLowerCase(lang);
+    lines.push("*" + title(item) + "* · " + number(item),
+      "_" + exhibition.artist + " · " + show + "_", "",
+      technique + " · " + local(item.dimensions));
+  } else {
+    lines.push("*" + show + "*", "_" + exhibition.artist + " · " + local(exhibition.kind) + "_", "",
+      "*" + local(exhibition.dates) + "*", t("opening") + " · " + local(exhibition.opening), "",
+      local(exhibition.venue), local(exhibition.campus), local(exhibition.gallery), "");
+    lines.push(t("invitation").replace("{count}", works.length));
+  }
+  lines.push(url.href);
+  return "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+}
+
 function setDestination(base) {
   const ready = $("#share-ready");
   shareStatus.textContent = "";
@@ -37,6 +60,7 @@ function setDestination(base) {
   linkField.value = "";
   $("#flyer-scan").textContent = "";
   $("#download-qr").removeAttribute("href");
+  $("#whatsapp").removeAttribute("href");
   if (!base) return;
 
   const url = new URL(base);
@@ -57,6 +81,7 @@ function setDestination(base) {
     shareStatus.textContent = t("qrFailed");
   }
   linkField.value = url.href;
+  $("#whatsapp").href = whatsappLink(base, shareItem);
   $("#flyer-scan").textContent = t(shareItem ? "scanWork" : "scanPage");
   $("#print").hidden = $("#download-qr").hidden = qrImage.hidden;
   $("#send").hidden = typeof navigator.share !== "function";
@@ -67,7 +92,6 @@ function openShare(item = null) {
   shareItem = item;
   const art = item || featured[slide];
   $("#sharing-title").textContent = t(item ? "shareWork" : "sharePage");
-  $("#flyer-title").textContent = local(exhibition.title);
   const image = $("#flyer-art");
   image.hidden = !art.hasPhoto;
   $("#flyer-work").hidden = art.hasPhoto;
@@ -80,7 +104,7 @@ function openShare(item = null) {
   }
   const details = item
     ? [item.hasPhoto ? workLabel(item) : number(item), local(item.medium), local(item.dimensions), item.year]
-    : [local(exhibition.dates), local(exhibition.venue)];
+    : [];
   $("#flyer-meta").textContent = details.filter(Boolean).join(" · ");
   localSetup.hidden = !!liveDirectory;
   publicInput.value = previewDirectory;

@@ -13,6 +13,9 @@ const translations = {
     dimensions: "Ölçüler", price: "Fiyat", year: "Yıl", inquire: "Eser hakkında bilgi alın",
     sharePage: "Sergiyi paylaş", shareWork: "Eseri paylaş", link: "Paylaşım bağlantısı",
     copy: "Kopyala", print: "Afişi yazdır / PDF", downloadQr: "QR kodunu indir (SVG)",
+    whatsapp: "WhatsApp’ta paylaş", invitation: "Sergideki {count} eseri yakından inceleyin.",
+    info: "Ziyaret bilgileri", visit: "Ziyaret", dates: "Tarihler", opening: "Açılış",
+    location: "Adres", directions: "Google Haritalar’da yol tarifi",
     scanPage: "Sergiyi keşfetmek için QR kodunu okutun.",
     scanWork: "Eseri incelemek için QR kodunu okutun.",
     publicUrl: "Serginin yayın adresi", apply: "Uygula",
@@ -34,6 +37,9 @@ const translations = {
     dimensions: "Dimensions", price: "Price", year: "Year", inquire: "Ask about this work",
     sharePage: "Share exhibition", shareWork: "Share artwork", link: "Share link",
     copy: "Copy link", print: "Print flyer / PDF", downloadQr: "Download QR code (SVG)",
+    whatsapp: "Share on WhatsApp", invitation: "Explore all {count} paintings in the exhibition.",
+    info: "Visitor information", visit: "Visit", dates: "Dates", opening: "Opening",
+    location: "Location", directions: "Directions in Google Maps",
     scanPage: "Scan the QR code to explore the exhibition.",
     scanWork: "Scan the QR code to view this work.",
     publicUrl: "Public exhibition URL", apply: "Apply",
@@ -81,7 +87,7 @@ const local = value => typeof value === "object" && value ? value[lang] || value
 const number = item => t("work") + " " + item.no;
 const title = item => local(item.title) || number(item);
 const workLabel = item => number(item) + " · " + title(item);
-const mainTitle = () => exhibition.artist + " — " + local(exhibition.title);
+const mainTitle = () => exhibition.artist + " — " + local(exhibition.title) + " · " + local(exhibition.kind);
 const routeId = () => byId(location.hash.match(/^#eser-(\d+)$/)?.[1]);
 const picture = item => "paintings/" + item.id + ".webp";
 
@@ -96,12 +102,10 @@ function translate() {
   $$("[data-label]").forEach(el => label(el, t(el.dataset.label)));
   $$("[data-lang]").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.lang === lang));
   $$(".artist-name").forEach(el => el.textContent = exhibition.artist);
-  $("#show-title").textContent = local(exhibition.title);
+  $$("[data-event]").forEach(el => el.textContent = local(exhibition[el.dataset.event]));
   const [first, ...rest] = exhibition.artist.split(" ");
   $("#artist").replaceChildren(make("span", "", first), " ", make("span", "", rest.join(" ")));
-  $("#dates").textContent = local(exhibition.dates);
-  $("#venue").textContent = local(exhibition.venue);
-  $(".event").hidden = !local(exhibition.dates) && !local(exhibition.venue);
+  updateVisit();
   $(".contact").hidden = !exhibition.email;
   $(".contact").textContent = exhibition.email;
   $(".contact").href = "mailto:" + exhibition.email;
@@ -338,6 +342,19 @@ $("#shrink").onclick = () => history.back();
 zoom.oncancel = e => { e.preventDefault(); history.back(); };
 
 // Hash links work on file URLs and under a GitHub Pages repository prefix.
+function updateVisit() {
+  const visiting = location.hash === "#bilgi";
+  $("#bilgi").hidden = !visiting;
+  $(".hero").hidden = $("#eserler").hidden = visiting;
+  if (!visiting) return;
+  document.title = t("info") + " — " + mainTitle();
+  const pin = encodeURIComponent(exhibition.mapPoint);
+  $("#directions").href = "https://www.google.com/maps/dir/?api=1&destination=" + pin;
+  const map = $("#map");
+  map.title = local(exhibition.venue) + " · " + local(exhibition.campus);
+  const src = "https://www.google.com/maps?q=" + pin + "&z=16&output=embed&hl=" + lang;
+  if (map.src !== src) map.src = src;
+}
 function navigate(hash) {
   const item = byId(hash.match(/^#eser-(\d+)$/)?.[1]);
   if (item) {
@@ -346,17 +363,16 @@ function navigate(hash) {
     return;
   }
   if (location.hash !== hash) history.pushState({}, "", hash);
-  if (onlyFavorites !== (hash === "#favoriler")) {
-    onlyFavorites = hash === "#favoriler";
-    renderGrid();
-  }
-  if (hash === "#sergi") window.scrollTo({ top: 0 });
+  route();
+  if (hash === "#bilgi") $("#bilgi").focus({ preventScroll: true });
+  if (hash === "#sergi" || hash === "#bilgi") window.scrollTo({ top: 0 });
   else $("#eserler").scrollIntoView();
-  markSection();
 }
 function markSection() {
-  const inWorks = $("#eserler").getBoundingClientRect().top <= $(".mast").offsetHeight + 35;
-  $(".top-link").classList.toggle("current", !inWorks);
+  const visiting = !$("#bilgi").hidden;
+  const inWorks = !visiting && $("#eserler").getBoundingClientRect().top <= $(".mast").offsetHeight + 35;
+  $(".visit-link").classList.toggle("current", visiting);
+  $(".top-link").classList.toggle("current", !inWorks && !visiting);
   $(".works-link").classList.toggle("current", inWorks && !onlyFavorites);
   $(".favorites-link").classList.toggle("current", inWorks && onlyFavorites);
 }
@@ -376,6 +392,7 @@ function route() {
     document.title = mainTitle();
     selected = null;
   }
+  updateVisit();
   markSection();
 }
 function closeDetail() {

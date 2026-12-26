@@ -24,11 +24,6 @@
   font-display: swap;
   unicode-range: U+0100-024F,U+1E00-1EFF;
 }
-@font-face {
-  font-family: Oooh;
-  src: url("fonts/oooh-baby-latin-400-normal.woff2") format("woff2");
-  font-display: swap;
-}
 :root {
   --paper: #faf8f3;
   --ink: #23231e;
@@ -58,11 +53,13 @@ h1,h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.047em; li
 .nav,nav,.language,.favorites-link,.discover,.slide-controls,.section-top,.view-controls,footer,footer a,.detail-top,.pagination,.actions,.actions button { display: flex; align-items: center; }
 .nav,.section-top,footer,.detail-top { justify-content: space-between; }
 .nav { height: var(--bar); }
-.signature { font: 400 44px/1 Oooh,cursive; transform: rotate(-7deg); letter-spacing: -.046em; -webkit-text-stroke: .55px; padding: 0 6px 4px 0; }
+.signature { display: block; width: clamp(96px,7.2vw,116px); flex: none; }
+.signature img { width: 100%; height: auto; }
 nav { gap: clamp(25px, 3vw, 54px); font-size: 14px; font-weight: 600; }
 nav a { position: relative; padding: 10px 0; transition: color .2s; }
 nav a.current::after { content:""; height: 1.5px; background: var(--clay); position: absolute; left: 0; right: 0; bottom: 4px; }
 .favorites-link { gap: 9px; }
+.visit-link .icon { display: none; }
 .favorites-link .icon { width: 19px; }
 .saved-count { font-size: 12px; color: var(--clay); font-weight: 700; }
 .language { gap: 10px; border-left: 1px solid #ccc9c0; height: 20px; padding-left: clamp(20px, 2.75vw, 48px); font-size: 13px; }
@@ -73,11 +70,22 @@ nav a.current::after { content:""; height: 1.5px; background: var(--clay); posit
 .intro { min-width: 0; padding: clamp(36px,3.8vw,72px) 2vw clamp(36px,3.8vw,72px) var(--edge); align-self: center; }
 .eyebrow { display: flex; align-items: center; gap: 15px; font-size: clamp(11px,.88vw,14px); line-height: 1.4; letter-spacing: .19em; color: var(--clay); font-weight: 700; text-transform: uppercase; }
 .eyebrow::before { content: ""; width: 38px; height: 1.5px; background: currentColor; }
-#show-title { font-size: clamp(12px,1.02vw,16px); }
-h1 { font-size: clamp(86px,8.9vw,162px); line-height: 1.06; margin: .19em 0 .29em -.025em; font-weight: 450; }
+#show-title { font: 500 clamp(35px,3.4vw,64px)/1.12 var(--serif); letter-spacing: -.04em; color: var(--clay); }
+h1 { font-size: clamp(86px,8.9vw,162px); line-height: 1.06; margin: .15em 0 .14em -.025em; font-weight: 450; }
 h1 span { display: block; }
-.event { margin: -10px 0 32px; font-size: 16px; }
-#venue { color: var(--sub); }
+.event { margin: 18px 0 24px; font-size: clamp(14px,1.12vw,19px); }
+#dates { font-weight: 650; }
+.venue { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; color: var(--sub); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #999487; }
+.venue .icon { width: 17px; }
+.visit { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6vw; padding-block: clamp(38px,6vw,110px); min-height: calc(100svh - var(--bar) - 95px); align-items: center; outline: none; }
+.visit h2 { margin: 20px 0 12px; }
+.visit-exhibition { color: var(--sub); }
+.visit dl { margin-block: 32px; border-bottom: 1px solid var(--faint); }
+.visit dl div { display: grid; grid-template-columns: 25% 1fr; padding: 16px 0; border-top: 1px solid var(--faint); gap: 10px; }
+.visit dd { text-align: left; }
+.visit address { margin-top: 10px; color: var(--sub); font-style: normal; font-size: 14px; }
+#directions .icon { transform: rotate(-45deg); }
+#map { display: block; width: 100%; height: clamp(480px,42vw,700px); background: #ece8dd; border: 0; }
 .discover { justify-content: space-between; width: fit-content; gap: 28px; padding: 16px 25px; border-radius: 60px; background: var(--ink); font-size: 14px; letter-spacing: .01em; font-weight: 600; color: white; transition: background .2s; }
 .discover .icon { width: 19px; height: 19px; transition: transform .25s; }
 .feature { position: relative; min-height: clamp(465px,38vw,720px); overflow: hidden; }
@@ -209,19 +217,25 @@ dd { text-align: right; }
   .detail-content { gap: 4vw; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
   .actions { gap: 20px; }
   .actions button { font-size: 13px; }
+  .visit { gap: 4vw; grid-template-columns: 1.1fr 1fr; font-size: 14px; }
 }
 @media (max-width: 760px) {
   :root { --edge: 5vw; --bar: 68px; }
-  .signature { font-size: 36px; }
+  .signature { width: 83px; }
   nav { gap: 20px; font-size: 13px; }
   .favorites-link span:first-of-type { display: none; }
+  .visit-link span { display: none; }
+  .visit-link .icon { display: block; width: 21px; }
   .favorites-link { gap: 3px; }
   .favorites-link .icon { width: 21px; }
   .saved-count { position: absolute; top: 5px; right: -10px; font-size: 10px; }
   .language { padding-left: 16px; gap: 6px; font-size: 12px; }
   .hero { display: flex; flex-direction: column; }
   .intro { align-self: stretch; padding: 38px var(--edge) 36px; }
-  h1 { font-size: 11vw; line-height: 1.04; margin: .27em 0 .4em -.02em; }
+  h1 { font-size: 11vw; line-height: 1.04; margin: .27em 0 .18em -.02em; }
+  .visit { display: block; }
+  .visit dl { margin-block: 24px; }
+  #map { margin-top: 28px; height: clamp(310px,70vw,430px); }
   h1 span { display: inline; }
   .discover { gap: 20px; font-size: 13px; padding: 13px 20px; }
   .feature { min-height: 0; aspect-ratio: 1.5; }
@@ -264,7 +278,7 @@ dd { text-align: right; }
 @media (max-width: 550px) {
   .top-link { display: none; }
   .intro { padding-block: 32px; }
-  h1 { font-size: 18vw; line-height: 1.06; margin-block: .19em .28em; }
+  h1 { font-size: 17vw; line-height: 1.06; margin-block: .19em .15em; }
   h1 span { display: block; }
   .feature { aspect-ratio: 1.32; }
   .eyebrow { letter-spacing: .17em; }
@@ -275,10 +289,12 @@ dd { text-align: right; }
   .collection.filtered h2 { font-size: 8.3vw; }
   .collection.filtered #total { font-size: 11px; }
   .work-name { font-size: 22px; }
-  .event { font-size: 14px; margin: 0 0 18px; }
+  .event { font-size: 14px; margin: 14px 0 20px; }
+  #show-title { font-size: 9vw; }
+  .visit dl div { grid-template-columns: 22% 1fr; }
 }
 @media (max-width: 370px) {
-  .signature { font-size: 32px; }
+  .signature { width: 71px; }
   nav { gap: 15px; }
   .language { padding-left: 12px; }
   .section-top { gap: 4px; }

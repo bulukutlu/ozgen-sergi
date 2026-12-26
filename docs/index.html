@@ -4,18 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf8f3">
-  <meta name="description" content="Özgen Ulukutlu’nun Hambeles Ağacı adlı kişisel resim sergisindeki eserleri, boyutları ve fiyatlarıyla keşfedin.">
-  <title>Özgen Ulukutlu — Hambeles Ağacı</title>
+  <meta name="description" content="Özgen Ulukutlu’nun soyut resimlerinden oluşan Hambeles Ağacı, 24 Şubat – 26 Mart 2027 tarihlerinde İstanbul Kültür Üniversitesi İKÜSAG Sergi Salonu’nda.">
+  <title>Özgen Ulukutlu — Hambeles Ağacı · Kişisel Resim Sergisi</title>
+  <!-- Exhibition preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hambeles Ağacı — Özgen Ulukutlu">
+  <meta property="og:description" content="24 Şubat – 26 Mart 2027 · İstanbul Kültür Üniversitesi">
+  <meta property="og:url" content="https://bulukutlu.github.io/ozgen-sergi/">
+  <meta property="og:image" content="https://bulukutlu.github.io/ozgen-sergi/exhibition.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hambeles Ağacı — Özgen Ulukutlu">
+  <!-- End exhibition preview -->
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="share.css?v=3">
-  <script defer src="catalog.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="share.css?v=4">
+  <script defer src="catalog.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
   <script defer src="vendor/qrcode.js"></script>
-  <script defer src="share.js?v=3"></script>
+  <script defer src="share.js?v=4"></script>
 </head>
 <body id="sergi">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 5.8a5.4 5.4 0 0 0-7.6 0l-.9.95-.9-.95a5.4 5.4 0 0 0-7.6 7.7l8.5 8 8.5-8a5.45 5.45 0 0 0 0-7.7Z"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
@@ -25,16 +37,18 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M4.5 4.5l15 15M4.5 19.5l15-15"/></symbol>
     <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2m-4.5 4.5L12 2l4.5 4.5M6 10H4v11h16V10h-2"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M7 20.5 2 22l1.45-5.1A9.9 9.9 0 1 1 7 20.5Z"/><path fill="currentColor" stroke="none" d="M8.4 6.8c.6 0 .8.1 1 .65l1 2.26c.17.41.1.67-.18 1l-.77.9c-.18.23-.09.43.06.68.97 1.52 2 2.37 3.62 3.09.29.12.47.09.66-.14l1.16-1.4c.24-.29.47-.32.82-.15l2.24 1.06c.39.2.53.32.49.8-.12 1.61-1.55 2.61-3.12 2.53-3.24-.17-8.98-4.41-9.04-8.3-.02-1.1.34-1.9 1.03-2.6.28-.28.64-.38 1.03-.38Z"/></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM18 10.5h1"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
   </svg>
   <a class="skip" href="#eserler" data-text="skip">Eserlere geç</a>
   <header class="mast">
     <div class="container nav">
-      <a href="#sergi" class="signature" aria-label="Özgen Ulukutlu">Özgen</a>
+      <a href="#sergi" class="signature" aria-label="Özgen Ulukutlu"><img src="signature.svg" alt="Özgen" width="264" height="145"></a>
       <nav aria-label="Ana menü" data-label="menu">
         <a href="#sergi" class="top-link current" data-text="show">Sergi</a>
         <a href="#eserler" class="works-link" data-text="works">Eserler</a>
+        <a href="#bilgi" class="visit-link" data-label="info"><svg class="icon"><use href="#i-pin"/></svg><span data-text="visit">Ziyaret</span></a>
         <a href="#favoriler" class="favorites-link" data-label="favorites">
           <svg class="icon"><use href="#i-heart"/></svg><span data-text="favorites">Favorilerim</span><span class="saved-count" hidden></span>
         </a>
@@ -53,9 +67,13 @@
   <main>
     <section class="hero" aria-labelledby="artist">
       <div class="intro">
-        <p class="eyebrow" id="show-title">Hambeles Ağacı</p>
+        <p class="eyebrow" data-event="kind">Kişisel Resim Sergisi</p>
         <h1 id="artist">Özgen<br>Ulukutlu</h1>
-        <div class="event" hidden><p id="dates"></p><p id="venue"></p></div>
+        <p id="show-title" data-event="title">Hambeles Ağacı</p>
+        <div class="event">
+          <p id="dates" data-event="dates"></p>
+          <a href="#bilgi" class="venue"><svg class="icon"><use href="#i-pin"/></svg><span data-event="venue"></span></a>
+        </div>
         <a class="discover" href="#eserler"><span data-text="explore">Eserleri keşfet</span><svg class="icon"><use href="#i-down"/></svg></a>
       </div>
       <div class="feature" role="group" data-label="featured" aria-label="Öne çıkan eserler">
@@ -86,6 +104,29 @@
       </div>
       <div class="works" id="gallery"></div>
       <noscript>Bu sergiyi görüntülemek için JavaScript’i etkinleştirin. Please enable JavaScript to view the exhibition.</noscript>
+    </section>
+    <section class="container visit" id="bilgi" aria-labelledby="visit-title" tabindex="-1" hidden>
+      <div class="visit-copy">
+        <p class="eyebrow"><span data-event="title"></span></p>
+        <h2 id="visit-title" data-text="info"></h2>
+        <p class="visit-exhibition"><span class="artist-name"></span> · <span data-event="kind"></span></p>
+        <dl>
+          <div><dt data-text="dates"></dt><dd data-event="dates"></dd></div>
+          <div><dt data-text="opening"></dt><dd data-event="opening"></dd></div>
+          <div><dt data-text="location"></dt>
+            <dd>
+              <strong data-event="venue"></strong>
+              <p data-event="campus"></p>
+              <p data-event="gallery"></p>
+              <address data-event="address"></address>
+            </dd>
+          </div>
+        </dl>
+        <a class="discover" id="directions" target="_blank" rel="noopener noreferrer">
+          <span data-text="directions"></span><svg class="icon"><use href="#i-right"/></svg>
+        </a>
+      </div>
+      <iframe id="map" loading="lazy" title="İstanbul Kültür Üniversitesi · Ataköy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </section>
   </main>
   <footer class="container">
@@ -134,7 +175,7 @@
       <div class="paper-surround">
         <article id="flyer">
           <div class="flyer-heading">
-            <p class="eyebrow" id="flyer-title"></p>
+            <p class="eyebrow" id="flyer-title"><span data-event="title"></span> · <span data-event="kind"></span></p>
             <h2 class="artist-name"></h2>
           </div>
           <div class="flyer-image">
@@ -144,9 +185,17 @@
           <div class="flyer-caption">
             <div>
               <p id="flyer-meta"></p>
+              <p class="flyer-dates" data-event="dates"></p>
+              <p><span data-text="opening"></span> · <span data-event="opening"></span></p>
+              <p class="flyer-venue" data-event="venue"></p>
+              <p data-event="campus"></p>
+              <p data-event="gallery"></p>
+              <p class="flyer-address" data-event="address"></p>
+            </div>
+            <div class="flyer-code">
+              <img id="qr" alt="QR" hidden>
               <p id="flyer-scan"></p>
             </div>
-            <img id="qr" alt="QR" hidden>
           </div>
         </article>
       </div>
@@ -169,6 +218,9 @@
             <button type="button" id="send"><svg class="icon"><use href="#i-share"/></svg><span data-text="share"></span></button>
           </div>
           <p id="result" role="status"></p>
+          <a id="whatsapp" class="discover" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-text="whatsapp"></span>
+          </a>
           <button type="button" id="print" class="discover"><svg class="icon"><use href="#i-print"/></svg><span data-text="print"></span></button>
           <a id="download-qr" download data-text="downloadQr"></a>
         </div>

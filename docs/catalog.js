@@ -2,8 +2,14 @@
 const exhibition = {
   artist: "Özgen Ulukutlu",
   title: "Hambeles Ağacı",
-  dates: "",
-  venue: "",
+  kind: { tr: "Kişisel Resim Sergisi", en: "Solo Painting Exhibition" },
+  dates: { tr: "24 Şubat – 26 Mart 2027", en: "24 February – 26 March 2027" },
+  opening: { tr: "24 Şubat 2027, 15.00", en: "24 February 2027, 15:00" },
+  venue: { tr: "İstanbul Kültür Üniversitesi", en: "İstanbul Kültür University" },
+  campus: { tr: "Bakırköy Yerleşkesi · Ataköy Binası", en: "Bakırköy Campus · Ataköy Building" },
+  gallery: { tr: "İKÜSAG Sergi Salonu", en: "İKÜSAG Art Gallery" },
+  address: "Ataköy 7-8-9-10. Kısım Mah., E-5 Karayolu No. 14/A, 34158 Bakırköy, İstanbul",
+  mapPoint: "40.991224,28.832048",
   email: "",
   featured: ["06", "18", "03", "08", "12"]
 };

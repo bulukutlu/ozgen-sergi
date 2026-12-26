@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 145" fill="none"
+     stroke="#23231e" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Özgen</title>
+  <!-- Based on the painted marks on catalogue nos. 13, 27, 28 and 29. -->
+  <path d="M14 22Q31 15 49 12"/>
+  <path d="M51 36C31 31 5 56 6 79C7 108 53 96 63 61C67 48 62 39 51 36Z"/>
+  <path d="M75 39Q93 31 112 28Q95 48 84 63C98 60 109 67 98 90Q83 121 61 138"/>
+  <path d="M163 30C163 12 144 19 130 38C117 56 118 74 135 63Q149 55 163 24C156 49 148 72 135 94"/>
+  <path d="M165 50C182 48 203 36 198 26C191 14 164 43 167 59C169 73 188 63 204 45"/>
+  <path d="M213 20Q210 35 203 55C216 26 234 5 245 10C257 17 236 48 234 69Q233 79 238 81"/>
+</svg>
