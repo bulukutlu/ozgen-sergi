@@ -9,7 +9,8 @@ const translations = {
     add: "Favorilere ekle", remove: "Favorilerden çıkar", share: "Paylaş",
     empty: "Beğendiğiniz eserleri kalp simgesine dokunarak bu cihazda saklayabilirsiniz.",
     copied: "Bağlantı kopyalandı.", manual: "Paylaşmak için bağlantıyı kopyalayın.",
-    medium: "Teknik", dimensions: "Ölçüler", price: "Fiyat", year: "Yıl", inquire: "Eser hakkında bilgi alın",
+    pending: "Fotoğraf yakında", pendingGroup: "Fotoğrafları yakında eklenecek eserler",
+    dimensions: "Ölçüler", price: "Fiyat", year: "Yıl", inquire: "Eser hakkında bilgi alın",
     sharePage: "Sergiyi paylaş", shareWork: "Eseri paylaş", link: "Paylaşım bağlantısı",
     copy: "Kopyala", print: "Afişi yazdır / PDF", downloadQr: "QR kodunu indir (SVG)",
     scanPage: "Sergiyi keşfetmek için QR kodunu okutun.",
@@ -29,7 +30,8 @@ const translations = {
     add: "Add to favorites", remove: "Remove from favorites", share: "Share",
     empty: "Tap the heart on a work to save it here on this device.",
     copied: "Link copied.", manual: "Copy this link to share the work.",
-    medium: "Medium", dimensions: "Dimensions", price: "Price", year: "Year", inquire: "Ask about this work",
+    pending: "Photo coming soon", pendingGroup: "Works awaiting photographs",
+    dimensions: "Dimensions", price: "Price", year: "Year", inquire: "Ask about this work",
     sharePage: "Share exhibition", shareWork: "Share artwork", link: "Share link",
     copy: "Copy link", print: "Print flyer / PDF", downloadQr: "Download QR code (SVG)",
     scanPage: "Scan the QR code to explore the exhibition.",
@@ -59,9 +61,8 @@ function write(key, value) {
   try { localStorage.setItem(storagePrefix + key, JSON.stringify(value)); }
   catch { /* Selection still works in memory when storage is blocked. */ }
 }
-const works = artworks.map(item => ({ ...item, ...artworkDetails[item.id] }));
 const byId = id => works.find(item => item.id === id);
-const featured = exhibition.featured.map(byId).filter(Boolean);
+const featured = exhibition.featured.map(byId).filter(item => item?.hasPhoto);
 const savedIds = read("favorites", []);
 const favorites = new Set(Array.isArray(savedIds) ? savedIds.filter(byId) : []);
 const gallery = $("#gallery");
@@ -77,8 +78,9 @@ let browsing = works;
 
 const t = key => translations[lang][key];
 const local = value => typeof value === "object" && value ? value[lang] || value.tr || value.en : value;
-const number = item => t("work") + " " + item.id;
+const number = item => t("work") + " " + item.no;
 const title = item => local(item.title) || number(item);
+const workLabel = item => number(item) + " · " + title(item);
 const mainTitle = () => exhibition.artist + " — " + local(exhibition.title);
 const routeId = () => byId(location.hash.match(/^#eser-(\d+)$/)?.[1]);
 const picture = item => "paintings/" + item.id + ".webp";
@@ -130,11 +132,11 @@ function showSlide(index) {
   const cover = $("#cover");
   const src = picture(item);
   if (cover.getAttribute("src") !== src) cover.src = src;
-  cover.alt = local(item.description);
+  cover.alt = workLabel(item);
   $("#cover-link").href = "#eser-" + item.id;
-  label($("#cover-link"), title(item));
+  label($("#cover-link"), workLabel(item));
   $$(".slides button").forEach((button, i) => {
-    label(button, title(featured[i]));
+    label(button, workLabel(featured[i]));
     button.setAttribute("aria-pressed", slide === i);
   });
 }
@@ -145,7 +147,7 @@ function updateFavorite(btn, item) {
   const active = favorites.has(item.id);
   const action = t(active ? "remove" : "add");
   btn.setAttribute("aria-pressed", active);
-  label(btn, action + " · " + title(item));
+  label(btn, action + " · " + workLabel(item));
   if (btn.querySelector("span")) btn.querySelector("span").textContent = action;
 }
 function updateCount() {
@@ -166,8 +168,13 @@ function toggleFavorite(item) {
     updateFavorite(gallery.querySelector('[data-id="' + item.id + '"] button'), item);
   }
 }
+function galleryItems(filtered) {
+  const items = filtered ? works.filter(item => favorites.has(item.id)) : works;
+  // The list follows the printed catalogue. The grid groups unphotographed works below the images.
+  return listMode ? items : [...items.filter(item => item.hasPhoto), ...items.filter(item => !item.hasPhoto)];
+}
 function renderGrid() {
-  const items = onlyFavorites ? works.filter(item => favorites.has(item.id)) : works;
+  const items = galleryItems(onlyFavorites);
   $("#section-name").textContent = t(onlyFavorites ? "favorites" : "works");
   $("#total").textContent = items.length;
   $(".collection").classList.toggle("filtered", onlyFavorites);
@@ -175,23 +182,35 @@ function renderGrid() {
   $("#empty").hidden = items.length > 0;
   updateCount();
   const fragment = document.createDocumentFragment();
+  let pendingGroup;
   for (const item of items) {
     const card = make("article", "piece");
     card.dataset.id = item.id;
+    card.classList.toggle("row", listMode || !item.hasPhoto);
     const link = make("a");
     link.href = "#eser-" + item.id;
-    link.setAttribute("aria-label", title(item));
+    link.setAttribute("aria-label", workLabel(item));
     const wrap = make("div", "picture");
-    const img = new Image();
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.src = "thumbs/" + item.id + ".webp";
-    img.alt = local(item.description);
-    wrap.append(img);
+    if (item.hasPhoto) {
+      const img = new Image();
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = "thumbs/" + item.id + ".webp";
+      img.alt = workLabel(item);
+      wrap.append(img);
+    } else {
+      card.classList.add("pending");
+      wrap.textContent = item.no;
+      if (!listMode && !pendingGroup) {
+        pendingGroup = make("section", "pending-group");
+        pendingGroup.append(make("h3", "", t("pendingGroup")));
+        fragment.append(pendingGroup);
+      }
+    }
     const caption = make("div", "label");
     const text = make("div");
     text.append(make("span", "work-name", title(item)));
-    const info = [item.title && local(item.title) && number(item), item.medium, item.dimensions, item.year]
+    const info = [item.hasPhoto && number(item), item.dimensions, item.year, !item.hasPhoto && listMode && t("pending")]
       .map(local).filter(Boolean).join(" · ");
     if (info) text.append(make("span", "work-extra", info));
     caption.append(text);
@@ -204,37 +223,43 @@ function renderGrid() {
     const footer = make("div", "piece-footer");
     footer.append(caption, button);
     card.append(link, footer);
-    fragment.append(card);
+    (pendingGroup || fragment).append(card);
   }
   gallery.replaceChildren(fragment);
-  setView(listMode);
+  gallery.classList.toggle("as-list", listMode);
+  $("#grid-view").setAttribute("aria-pressed", !listMode);
+  $("#list-view").setAttribute("aria-pressed", listMode);
 }
 function setView(list) {
   listMode = list;
-  gallery.classList.toggle("as-list", list);
-  $$(".piece").forEach(card => card.classList.toggle("row", list));
-  $("#grid-view").setAttribute("aria-pressed", !list);
-  $("#list-view").setAttribute("aria-pressed", list);
+  write("list", list);
+  renderGrid();
 }
-$("#grid-view").onclick = () => { setView(false); write("list", false); };
-$("#list-view").onclick = () => { setView(true); write("list", true); };
+$("#grid-view").onclick = () => setView(false);
+$("#list-view").onclick = () => setView(true);
 
 // Keep the same set of works while swiping, even if a heart is removed.
 function display(item) {
   if (!detail.open) {
-    browsing = onlyFavorites && favorites.has(item.id) ? works.filter(w => favorites.has(w.id)) : works;
+    browsing = galleryItems(onlyFavorites && favorites.has(item.id));
   }
-  if (!browsing.includes(item)) browsing = works;
+  if (!browsing.includes(item)) browsing = galleryItems(false);
   selected = item;
-  $("#art").src = picture(item);
-  $("#art").alt = local(item.description);
+  $("#art-view").hidden = !item.hasPhoto;
+  $("#photo-pending").hidden = item.hasPhoto;
+  if (item.hasPhoto) {
+    $("#art").src = picture(item);
+    $("#art").alt = workLabel(item);
+  } else {
+    $("#art").removeAttribute("src");
+  }
   $("#work-title").textContent = title(item);
-  $("#description").textContent = local(item.description);
-  $("#position").textContent = String(browsing.indexOf(item) + 1).padStart(2, "0") + " / " + browsing.length;
-  $(".pagination").hidden = browsing.length < 2;
+  $("#work-medium").textContent = local(item.medium);
+  $("#position").textContent = number(item);
+  $("#previous").hidden = $("#next").hidden = browsing.length < 2;
   const facts = $("#facts");
   facts.replaceChildren();
-  for (const key of ["year", "medium", "dimensions", "price"]) {
+  for (const key of ["year", "dimensions", "price"]) {
     const value = local(item[key]);
     if (!value) continue;
     const row = make("div");
@@ -244,7 +269,7 @@ function display(item) {
   $("#inquire").hidden = !exhibition.email;
   $("#inquire").href = "mailto:" + exhibition.email + "?subject=" + encodeURIComponent(number(item) + " — " + exhibition.artist);
   updateFavorite($("#detail-save"), item);
-  document.title = title(item) + " — " + exhibition.artist;
+  document.title = workLabel(item) + " — " + exhibition.artist;
   if (!detail.open) detail.showModal();
   detail.scrollTop = 0;
 }
@@ -278,13 +303,14 @@ function swipe(el, next) {
   }, { passive: false });
 }
 swipe($("#cover-link"), d => showSlide(slide + d));
-swipe($("#art-view"), step);
+swipe($(".detail-visual"), step);
 
 function showZoom() {
+  if (!selected.hasPhoto) return;
   if (!zoom.open) zoom.showModal();
   const img = $("#large");
   const panel = $("#enlargement");
-  img.alt = local(selected.description);
+  img.alt = workLabel(selected);
   img.onload = () => {
     const fit = Math.min(panel.clientWidth / img.naturalWidth, panel.clientHeight / img.naturalHeight);
     const w = Math.max(img.naturalWidth, img.naturalWidth * fit * 2);

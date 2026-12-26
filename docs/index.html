@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf8f3">
-  <meta name="description" content="Özgen Ulukutlu’nun kişisel resim sergisindeki eserleri keşfedin.">
-  <title>Özgen Ulukutlu — Kişisel Resim Sergisi</title>
+  <meta name="description" content="Özgen Ulukutlu’nun Hambeles Ağacı adlı kişisel resim sergisindeki eserleri, boyutları ve fiyatlarıyla keşfedin.">
+  <title>Özgen Ulukutlu — Hambeles Ağacı</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="share.css">
-  <script defer src="catalog.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="share.css?v=2">
+  <script defer src="catalog.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
   <script defer src="vendor/qrcode.js"></script>
-  <script defer src="share.js"></script>
+  <script defer src="share.js?v=2"></script>
 </head>
 <body id="sergi">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -53,7 +53,7 @@
   <main>
     <section class="hero" aria-labelledby="artist">
       <div class="intro">
-        <p class="eyebrow" id="show-title">Kişisel Resim Sergisi</p>
+        <p class="eyebrow" id="show-title">Hambeles Ağacı</p>
         <h1 id="artist">Özgen<br>Ulukutlu</h1>
         <div class="event" hidden><p id="dates"></p><p id="venue"></p></div>
         <a class="discover" href="#eserler"><span data-text="explore">Eserleri keşfet</span><svg class="icon"><use href="#i-down"/></svg></a>
@@ -72,7 +72,7 @@
 
     <section id="eserler" class="container collection" aria-labelledby="works-heading" tabindex="-1">
       <div class="section-top">
-        <h2 id="works-heading"><span id="section-name">Eserler</span><sup id="total">25</sup></h2>
+        <h2 id="works-heading"><span id="section-name">Eserler</span><sup id="total">34</sup></h2>
         <div class="view-controls">
           <button type="button" id="all-works" hidden data-text="all">Tüm eserler</button>
           <button type="button" id="grid-view" data-label="grid" aria-pressed="true"><svg class="icon"><use href="#i-grid"/></svg></button>
@@ -100,7 +100,10 @@
       <button type="button" class="plain-icon" id="close" data-label="close" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
     <div class="detail-content">
-      <button type="button" id="art-view" data-label="expand"><img alt="" id="art"><svg class="icon"><use href="#i-zoom"/></svg></button>
+      <div class="detail-visual">
+        <button type="button" id="art-view" data-label="expand"><img alt="" id="art"><svg class="icon"><use href="#i-zoom"/></svg></button>
+        <p id="photo-pending" data-text="pending" hidden></p>
+      </div>
       <div class="information">
         <div class="pagination">
           <button type="button" class="circle" id="previous" data-label="prev"><svg class="icon"><use href="#i-left"/></svg></button>
@@ -109,7 +112,7 @@
         </div>
         <div class="info-copy" aria-live="polite">
           <h2 id="work-title"></h2>
-          <p id="description"></p>
+          <p id="work-medium"></p>
           <dl id="facts"></dl>
         </div>
         <div class="actions">
@@ -134,7 +137,10 @@
             <p class="eyebrow" id="flyer-title"></p>
             <h2 class="artist-name"></h2>
           </div>
-          <div class="flyer-image"><img id="flyer-art" alt=""></div>
+          <div class="flyer-image">
+            <img id="flyer-art" alt="">
+            <p id="flyer-work" hidden></p>
+          </div>
           <div class="flyer-caption">
             <div>
               <p id="flyer-meta"></p>

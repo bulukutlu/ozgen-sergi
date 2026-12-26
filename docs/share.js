@@ -52,7 +52,7 @@ function setDestination(base) {
     const svg = code.createSvgTag({ cellSize: 12 });
     qrImage.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     $("#download-qr").href = qrImage.src;
-    $("#download-qr").download = "ozgen-" + (shareItem ? "eser-" + shareItem.id : "sergi") + "-qr.svg";
+    $("#download-qr").download = "ozgen-" + (shareItem ? "eser-" + shareItem.no : "sergi") + "-qr.svg";
     qrImage.hidden = false;
   } catch {
     shareStatus.textContent = t("qrFailed");
@@ -70,10 +70,18 @@ function openShare(item = null) {
   const art = item || featured[slide];
   $("#sharing-title").textContent = t(item ? "shareWork" : "sharePage");
   $("#flyer-title").textContent = local(exhibition.title);
-  $("#flyer-art").src = picture(art);
-  $("#flyer-art").alt = local(art.description);
+  const image = $("#flyer-art");
+  image.hidden = !art.hasPhoto;
+  $("#flyer-work").hidden = art.hasPhoto;
+  if (art.hasPhoto) {
+    image.src = picture(art);
+    image.alt = workLabel(art);
+  } else {
+    image.removeAttribute("src");
+    $("#flyer-work").textContent = title(art);
+  }
   const details = item
-    ? [title(item), local(item.medium), local(item.dimensions), item.year]
+    ? [item.hasPhoto ? workLabel(item) : number(item), local(item.medium), local(item.dimensions), item.year]
     : [local(exhibition.dates), local(exhibition.venue)];
   $("#flyer-meta").textContent = details.filter(Boolean).join(" · ");
   localSetup.hidden = !!liveDirectory;
@@ -130,7 +138,7 @@ $("#copy").onclick = copyUrl;
 $("#send").onclick = async () => {
   try {
     await navigator.share({
-      title: shareItem ? title(shareItem) + " — " + exhibition.artist : mainTitle(),
+      title: shareItem ? workLabel(shareItem) + " — " + exhibition.artist : mainTitle(),
       url: linkField.value
     });
   } catch (err) {
@@ -139,7 +147,8 @@ $("#send").onclick = async () => {
 };
 $("#print").onclick = async () => {
   try {
-    await Promise.all([document.fonts.ready, $("#flyer-art").decode(), qrImage.decode()]);
+    const image = $("#flyer-art");
+    await Promise.all([document.fonts.ready, image.hidden || image.decode(), qrImage.decode()]);
     if (sharing.open && !qrImage.hidden) window.print();
   } catch {
     shareStatus.textContent = t("printFailed");
