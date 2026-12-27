@@ -18,7 +18,7 @@ const canvas = { tr: "TUVAL ÜZERİNE YAĞLI BOYA", en: "Oil on canvas" };
 const hardboard = { tr: "DURALİT ÜZERİNE YAĞLI BOYA", en: "Oil on hardboard" };
 
 // Catalogue number, permanent link / photo ID, artist's title, size, price in TL,
-// year, optional photo availability and medium. IDs 01–25 match the original photos; 29 and 34 were added later.
+// year, optional photo availability and medium. IDs 01–25 match the original photos; 29, 32 and 34 were added later.
 // For a new photograph, save it as paintings/ID.webp under the reserved ID, run
 // scripts/photo-sizes.sh ID and scripts/share-previews.cjs, and remove the false.
 // Keep IDs stable so older QR codes, shared links and favorites still work.
@@ -38,7 +38,7 @@ const works = [
   [13, "07", "Soyut Kompozisyon", "90 × 90 cm", 28000, 2024],
   [14, "30", "Soyut Kompozisyon", "80 × 80 cm", 25000, 2027, false],
   [15, "31", "Afrika Güneşi", "100 × 100 cm", 25000, 2019, false, hardboard],
-  [16, "32", "Güneş Soyutlama", "70 × 100 cm", 25000, 2026, false],
+  [16, "32", "Güneş Soyutlama", "70 × 100 cm", 25000, 2026],
   [17, "13", "Dönence", "60 × 90 cm", 22000, 2024],
   [18, "12", "Soyut Kompozisyon", "60 × 90 cm", 22000, 2025],
   [19, "10", "Soyut Kompozisyon", "50 × 80 cm", 18000, 2024],
