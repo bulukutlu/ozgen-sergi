@@ -17,8 +17,18 @@ const exhibition = {
 const canvas = { tr: "TUVAL ÜZERİNE YAĞLI BOYA", en: "Oil on canvas" };
 const hardboard = { tr: "DURALİT ÜZERİNE YAĞLI BOYA", en: "Oil on hardboard" };
 
+// English names for the generic titles. A work with a name of its own, such as
+// Çoban Yıldızı, is not listed here and keeps that name in both languages.
+const english = {
+  "Soyut Kompozisyon": "Abstract Composition",
+  "Şehir Soyutlama": "Urban Abstraction",
+  "Güneş Soyutlama": "Sun Abstraction",
+  "Çiçek Soyutlama": "Floral Abstraction",
+  "Pencere Soyutlama": "Window Abstraction"
+};
+
 // Catalogue number, permanent link / photo ID, artist's title, size, price in TL,
-// year, optional photo availability and medium. IDs 01–25 match the original photos; 29, 32 and 34 were added later.
+// year, optional photo availability and medium. IDs 01–25 match the original photos; 29, 31, 32 and 34 were added later.
 // For a new photograph, save it as paintings/ID.webp under the reserved ID, run
 // scripts/photo-sizes.sh ID and scripts/share-previews.cjs, and remove the false.
 // Keep IDs stable so older QR codes, shared links and favorites still work.
@@ -37,7 +47,7 @@ const works = [
   [12, "06", "Soyut Kompozisyon", "90 × 90 cm", 28000, 2024],
   [13, "07", "Soyut Kompozisyon", "90 × 90 cm", 28000, 2024],
   [14, "30", "Soyut Kompozisyon", "80 × 80 cm", 25000, 2027, false],
-  [15, "31", "Afrika Güneşi", "100 × 100 cm", 25000, 2019, false, hardboard],
+  [15, "31", "Afrika Güneşi", "100 × 100 cm", 25000, 2019, true, hardboard],
   [16, "32", "Güneş Soyutlama", "70 × 100 cm", 25000, 2026],
   [17, "13", "Dönence", "60 × 90 cm", 22000, 2024],
   [18, "12", "Soyut Kompozisyon", "60 × 90 cm", 22000, 2025],
@@ -58,6 +68,7 @@ const works = [
   [33, "25", "Soyut Kompozisyon", "50 × 40 cm", 10000, 2023],
   [34, "23", "Şehir Soyutlama", "30 × 40 cm", 10000, 2025]
 ].map(([no, id, title, dimensions, tl, year, hasPhoto = true, medium = canvas]) => ({
-  no: String(no).padStart(2, "0"), id, title, dimensions, year, hasPhoto, medium,
+  no: String(no).padStart(2, "0"), id, title: { tr: title, en: english[title] || title },
+  dimensions, year, hasPhoto, medium,
   price: { tr: tl.toLocaleString("tr-TR") + " TL", en: "TRY " + tl.toLocaleString("en-US") }
 }));

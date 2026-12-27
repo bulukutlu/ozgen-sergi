@@ -86,7 +86,7 @@ async function build() {
         document.querySelector("#show-title").textContent = title;
         const name = document.querySelector("h1");
         name.textContent = artist;
-        document.querySelector(".caption").textContent = item ? item.no + "  ·  " + item.title : dates[language];
+        document.querySelector(".caption").textContent = item ? item.no + "  ·  " + item.title.tr : dates[language];
         document.querySelector(".venue-name").textContent = item ? "" : venue[language];
         document.querySelector(".picture").hidden = !art.hasPhoto;
         document.querySelector(".monogram").hidden = art.hasPhoto;
@@ -108,7 +108,7 @@ async function build() {
     await card("en/exhibition.jpg", null, "en");
     for (const item of catalogue) {
       const route = "eser/" + item.id + "/";
-      const work = item.title + " — " + artist;
+      const work = item.title.tr + " — " + artist;
       const caption = [title, "№ " + item.no, item.dimensions].join(" · ");
       entry(route, item, work, metadata(route, work, caption, route + "card.jpg"));
       await card(route + "card.jpg", item);
