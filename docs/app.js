@@ -494,6 +494,11 @@ document.addEventListener("click", e => {
   if (a.classList.contains("skip")) $("#eserler").focus({preventScroll: true});
 });
 window.addEventListener("scroll", markSection, { passive: true });
+// Focus rings show only while the keyboard is in use (see style.css).
+window.addEventListener("keydown", e => {
+  if (!e.metaKey && !e.ctrlKey && !e.altKey) document.documentElement.classList.add("keyboard");
+}, true);
+window.addEventListener("pointerdown", () => document.documentElement.classList.remove("keyboard"), true);
 window.addEventListener("popstate", route);
 translate();
 route();
