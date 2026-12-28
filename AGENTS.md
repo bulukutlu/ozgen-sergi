@@ -5,7 +5,7 @@ in this repository is tooling or notes and is not part of the site.
 
 ## Open tasks
 
-### Upscale the photo of Eser 31 (photo ID 34)
+### Upscale the photo of Eser 30 (photo ID 34)
 
 Requested by Berkin on 2026-12-26, for Astra to do once it has tokens again.
 

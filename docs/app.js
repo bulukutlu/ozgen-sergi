@@ -5,7 +5,7 @@ const translations = {
     show: "Sergi", menu: "Ana menü", works: "Eserler", work: "Eser", favorites: "Favorilerim",
     explore: "Eserleri keşfet", skip: "Eserlere geç", all: "Tüm eserler", top: "Başa dön",
     featured: "Öne çıkan eserler", prev: "Önceki eser", next: "Sonraki eser",
-    grid: "Izgara görünümü", list: "Liste görünümü", close: "Kapat", expand: "Yakından incele",
+    grid: "Izgara görünümü", list: "Liste görünümü", printList: "Listeyi yazdır / PDF", close: "Kapat", expand: "Yakından incele",
     add: "Favorilere ekle", remove: "Favorilerden çıkar", share: "Paylaş",
     empty: "Beğendiğiniz eserleri kalp simgesine dokunarak bu cihazda saklayabilirsiniz.",
     copied: "Bağlantı kopyalandı.", manual: "Paylaşmak için bağlantıyı kopyalayın.",
@@ -17,7 +17,6 @@ const translations = {
     info: "Ziyaret bilgileri", visit: "Ziyaret", dates: "Tarihler", opening: "Açılış",
     location: "Adres", directions: "Google Haritalar’da yol tarifi",
     scanPage: "Sergiyi keşfetmek için QR kodunu okutun.",
-    scanWork: "Eseri incelemek için QR kodunu okutun.",
     publicUrl: "Serginin yayın adresi", apply: "Uygula",
     setup: "Yerel önizlemedesiniz. QR kodu ve paylaşım bağlantısı için serginin herkese açık adresini girin. Canlı sitede bu adres otomatik belirlenir.",
     checkUrl: "Yazdırmadan önce bağlantıyı telefonunuzda deneyin.",
@@ -29,7 +28,7 @@ const translations = {
     show: "Exhibition", menu: "Main navigation", works: "Works", work: "Work", favorites: "Favorites",
     explore: "Explore the works", skip: "Skip to works", all: "All works", top: "Back to top",
     featured: "Featured works", prev: "Previous work", next: "Next work",
-    grid: "Grid view", list: "List view", close: "Close", expand: "View detail",
+    grid: "Grid view", list: "List view", printList: "Print list / PDF", close: "Close", expand: "View detail",
     add: "Add to favorites", remove: "Remove from favorites", share: "Share",
     empty: "Tap the heart on a work to save it here on this device.",
     copied: "Link copied.", manual: "Copy this link to share the work.",
@@ -41,7 +40,6 @@ const translations = {
     info: "Visitor information", visit: "Visit", dates: "Dates", opening: "Opening",
     location: "Location", directions: "Directions in Google Maps",
     scanPage: "Scan the QR code to explore the exhibition.",
-    scanWork: "Scan the QR code to view this work.",
     publicUrl: "Public exhibition URL", apply: "Apply",
     setup: "This is a local preview. Enter the public exhibition URL to generate the QR code and sharing link. The live site uses its own address automatically.",
     checkUrl: "Test the link on your phone before printing.",
@@ -241,6 +239,20 @@ function renderGrid() {
   }
   gallery.replaceChildren(fragment);
   gallery.classList.toggle("as-list", listMode);
+  // Printed, the list fills one A4 page up to 17 lines and is split evenly over
+  // two pages beyond that; the second page starts with a short running heading.
+  const lines = items.length > 17 ? Math.ceil(items.length / 2) : items.length;
+  gallery.style.setProperty("--lines", lines);
+  if (listMode && items.length) {
+    const pages = items.length > lines ? 2 : 1;
+    if (pages > 1) {
+      const next = make("p", "list-next", exhibition.artist + " · " + local(exhibition.title));
+      next.append(make("span", "list-foot", "2 / 2"));
+      gallery.children[lines].before(next);
+    }
+    gallery.prepend(make("p", "list-foot", "1 / " + pages));
+  }
+  $("#print-list").hidden = !listMode || !items.length;
   $("#grid-view").setAttribute("aria-pressed", !listMode);
   $("#list-view").setAttribute("aria-pressed", listMode);
 }
@@ -251,6 +263,18 @@ function setView(list) {
 }
 $("#grid-view").onclick = () => setView(false);
 $("#list-view").onclick = () => setView(true);
+// The list view prints as an A4 price list (see the print rules in style.css).
+// Thumbnails further down the page have not been fetched yet, so wait for them.
+const listPrint = () => document.documentElement.classList.toggle("print-list", listMode && !$("dialog[open]"));
+window.addEventListener("beforeprint", listPrint);
+window.addEventListener("afterprint", () => document.documentElement.classList.remove("print-list"));
+$("#print-list").onclick = async () => {
+  const images = [...gallery.querySelectorAll("img")];
+  images.forEach(img => { img.loading = "eager"; });
+  await Promise.all([document.fonts.ready, ...images.map(img => img.decode().catch(() => {}))]);
+  listPrint();
+  window.print();
+};
 
 // An <img> keeps painting its previous picture until the next file has arrived,
 // which briefly shows the wrong work. A new element starts out empty.

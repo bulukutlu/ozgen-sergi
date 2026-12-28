@@ -1,4 +1,6 @@
 // The public exhibition information. Empty fields stay off the page.
+// featured and flyer are photo IDs: the works on the home page and the one on the
+// exhibition flyer.
 const exhibition = {
   artist: "Özgen Ulukutlu",
   title: "Hambeles Ağacı",
@@ -11,7 +13,8 @@ const exhibition = {
   address: "Ataköy 7-8-9-10. Kısım Mah., E-5 Karayolu No. 14/A, 34158 Bakırköy, İstanbul",
   mapPoint: "40.991224,28.832048",
   email: "",
-  featured: ["06", "18", "03", "08", "12"]
+  featured: ["06", "18", "03", "08", "12"],
+  flyer: "01"
 };
 
 const canvas = { tr: "TUVAL ÜZERİNE YAĞLI BOYA", en: "Oil on canvas" };
@@ -28,7 +31,8 @@ const english = {
 };
 
 // Catalogue number, permanent link / photo ID, artist's title, size, price in TL,
-// year, optional photo availability and medium. IDs 01–25 match the original photos; 29, 31, 32 and 34 were added later.
+// year, optional photo availability and medium. IDs 01–25 match the original photos; 29, 31, 32, 34 and 35 were added later.
+// ID 21 belonged to a work that left the exhibition; do not give it to another work.
 // For a new photograph, save it as paintings/ID.webp under the reserved ID, run
 // scripts/photo-sizes.sh ID and scripts/share-previews.cjs, and remove the false.
 // Keep IDs stable so older QR codes, shared links and favorites still work.
@@ -61,12 +65,12 @@ const works = [
   [26, "33", "Pencere Soyutlama", "50 × 70 cm", 15000, 2026, false],
   [27, "19", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2025],
   [28, "20", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2026],
-  [29, "21", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2026],
-  [30, "22", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2026],
-  [31, "34", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2023],
-  [32, "24", "Çiçek Soyutlama", "50 × 70 cm", 15000, 2023],
-  [33, "25", "Soyut Kompozisyon", "50 × 40 cm", 10000, 2023],
-  [34, "23", "Şehir Soyutlama", "30 × 40 cm", 10000, 2025]
+  [29, "22", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2026],
+  [30, "34", "Soyut Kompozisyon", "50 × 70 cm", 15000, 2023],
+  [31, "24", "Çiçek Soyutlama", "50 × 70 cm", 15000, 2023],
+  [32, "25", "Soyut Kompozisyon", "50 × 40 cm", 10000, 2023],
+  [33, "23", "Şehir Soyutlama", "30 × 40 cm", 10000, 2025],
+  [34, "35", "Soyut Kompozisyon", "50 × 35 cm", 10000, 2022]
 ].map(([no, id, title, dimensions, tl, year, hasPhoto = true, medium = canvas]) => ({
   no: String(no).padStart(2, "0"), id, title: { tr: title, en: english[title] || title },
   dimensions, year, hasPhoto, medium,

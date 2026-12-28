@@ -63,6 +63,10 @@ function setDestination(base) {
   $("#whatsapp").removeAttribute("href");
   if (!base) return;
 
+  // The link and the WhatsApp message lead to the shared painting. The printed
+  // QR code always opens the exhibition, so any flyer can invite people to it.
+  const show = new URL(base);
+  if (lang === "en") show.searchParams.set("lang", lang);
   const url = new URL(base);
   if (shareItem || lang === "en") url.searchParams.set("lang", lang);
   if (shareItem) url.hash = "eser-" + shareItem.id;
@@ -70,19 +74,19 @@ function setDestination(base) {
   try {
     // The QR library adds a four-module white margin around the symbol.
     const code = qrcode(0, "Q");
-    code.addData(url.href);
+    code.addData(show.href);
     code.make();
     const svg = code.createSvgTag({ cellSize: 12 });
     qrImage.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     $("#download-qr").href = qrImage.src;
-    $("#download-qr").download = "ozgen-" + (shareItem ? "eser-" + shareItem.no : "sergi") + "-qr.svg";
+    $("#download-qr").download = "ozgen-sergi-qr.svg";
     qrImage.hidden = false;
   } catch {
     shareStatus.textContent = t("qrFailed");
   }
   linkField.value = url.href;
   $("#whatsapp").href = whatsappLink(base, shareItem);
-  $("#flyer-scan").textContent = t(shareItem ? "scanWork" : "scanPage");
+  $("#flyer-scan").textContent = t("scanPage");
   $("#print").hidden = $("#download-qr").hidden = qrImage.hidden;
   $("#send").hidden = typeof navigator.share !== "function";
   ready.hidden = false;
@@ -90,7 +94,7 @@ function setDestination(base) {
 
 function openShare(item = null) {
   shareItem = item;
-  const art = item || featured[slide];
+  const art = item || byId(exhibition.flyer) || featured[slide];
   $("#sharing-title").textContent = t(item ? "shareWork" : "sharePage");
   // A phone has not fetched the full photograph yet, so start from an empty
   // image rather than leave the last flyer's painting in place meanwhile.

@@ -29,6 +29,25 @@
 #flyer h2 { font-size: 13cqw; margin-top: 2cqw; line-height: 1.09; }
 .flyer-image { margin-inline: 7cqw; min-height: 0; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); }
 #flyer-art { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+/* Hambeles Ağacı is a round canvas photographed on white. The photograph is sized
+   so that the canvas itself fills the picture area and its white margin falls
+   outside, where the outline hides it. A circle meets the heading and the caption
+   at a single point, so on its flyer they move closer and the canvas grows into
+   the space that frees. Browsers without :has() keep the plain square photograph. */
+@supports selector(:has(img)) {
+  .flyer-image:has(#flyer-art[src$="/01.webp"]) { container-type: size; margin-inline: 5cqw; }
+  #flyer-art[src$="/01.webp"] {
+    --canvas: min(100cqw, 100cqh * 1380 / 1389);
+    width: calc(var(--canvas) / .92); max-width: none; height: auto;
+    place-self: center; translate: .72% -.2%;
+    clip-path: ellipse(46% 47.85% at 49.28% 50.2%);
+  }
+  #flyer:has(#flyer-art[src$="/01.webp"]) .flyer-heading { margin-bottom: 1.6cqw; }
+  #flyer:has(#flyer-art[src$="/01.webp"]) .flyer-caption { margin-top: 1.8cqw; padding-top: 2.6cqw; min-height: 0; }
+  #flyer:has(#flyer-art[src$="/01.webp"]) .flyer-code { width: 22cqw; }
+  #flyer:has(#flyer-art[src$="/01.webp"]) #qr { width: 21cqw; height: 21cqw; }
+  #flyer:has(#flyer-art[src$="/01.webp"]) .flyer-address { text-wrap: balance; }
+}
 #flyer-work { align-self: center; text-align: center; font: 500 10cqw/1.08 var(--serif); color: var(--clay); text-wrap: balance; }
 .flyer-caption {
   margin: 4.2cqw 7cqw 5cqw;

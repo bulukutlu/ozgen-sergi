@@ -109,6 +109,8 @@ h2 { font-size: clamp(48px,4.5vw,82px); }
 .view-controls { align-self: end; margin: 0 -10px 2px 0; gap: 3px; }
 .view-controls button { color: #817f76; }
 .view-controls button[aria-pressed=true] { color: var(--ink); }
+/* Printing is an action, not a third view, so it stands slightly apart. */
+#print-list { color: var(--ink); margin-left: 8px; }
 .view-controls .icon { width: 21px; height: 21px; }
 #all-works { width: auto; font-size: 13px; text-decoration: underline; text-underline-offset: 5px; color: var(--ink); padding-right: 18px; }
 .works { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(30px,2.8vw,54px) clamp(20px,2.1vw,38px); }
@@ -339,4 +341,50 @@ dd { text-align: right; }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *,*::before,*::after { transition: none !important; animation: none !important; }
+}
+/* The list view prints as an A4 price list: the exhibition at the top, then one
+   work per line. 17 lines fit a page; a longer list is split evenly over two
+   pages (app.js marks where the second starts) and its lines tighten if needed.
+   Each page number hangs from the element at the top of its own page.
+   Pages have no margin of their own (share.css), so the spacing is set here. */
+.list-head, .list-next, .list-foot { display: none; }
+@media print {
+  .print-list body { background: white; }
+  .print-list body > :not(main), .print-list main > :not(#eserler),
+  .print-list :is(.view-controls, .save, #empty) { display: none !important; }
+  .print-list #eserler { position: relative; width: 210mm; min-height: 0; margin: 0; padding: 10mm 13mm 0; box-sizing: border-box; }
+  .print-list .list-head { display: flex; justify-content: space-between; align-items: end; gap: 8mm; }
+  .print-list .list-head .eyebrow { font-size: 6.4pt; gap: 2.5mm; }
+  .print-list .list-head .eyebrow::before { width: 9mm; height: .3mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-list .artist-name { font: 500 26pt/1 var(--serif); letter-spacing: -.04em; margin-top: 1.4mm; }
+  .print-list .list-facts { display: grid; text-align: right; font-size: 7.2pt; line-height: 1.45; color: var(--sub); }
+  .print-list .list-facts b { font: 600 11pt/1.3 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+  .print-list .section-top { margin: 4.5mm 0 2mm; }
+  .print-list #works-heading { font-size: 13pt; }
+  .print-list .works.as-list { display: block; border: 0; border-top: .25mm solid #cfcbc2; }
+  .print-list .list-next {
+    display: block; position: relative; break-before: page; padding: 10mm 0 2.4mm; border-bottom: .25mm solid #cfcbc2;
+    font-size: 7pt; line-height: 1.4; letter-spacing: .04em; color: var(--sub);
+  }
+  .print-list .list-foot {
+    display: block; position: absolute; top: 286mm; left: 0; right: 0; margin: 0; text-align: center;
+    font-size: 7pt; line-height: 1.4; letter-spacing: .04em; color: var(--sub);
+  }
+  .print-list .row {
+    display: grid; grid-template-columns: 13mm minmax(0, 1fr); gap: 5mm; box-sizing: border-box;
+    height: min(14.4mm, 244mm / var(--lines)); padding: 0; break-inside: avoid;
+    border: 0; border-bottom: .25mm solid #cfcbc2;
+  }
+  .print-list .row a { width: auto; height: 100%; min-height: 0; padding-block: 1.1mm; box-sizing: border-box; }
+  .print-list .row .picture { aspect-ratio: auto; height: 100%; }
+  .print-list .row .picture::before { display: none; }
+  .print-list .row .picture img { box-shadow: none; }
+  .print-list .pending .picture { font-size: 12pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Number, title, year and size, price: one line that reads across like a table. */
+  .print-list .row .label { display: grid; grid-template-columns: minmax(0, 1fr) 26mm; padding: 0; gap: 0; }
+  .print-list .row .label > div { display: grid; grid-template-columns: 17mm minmax(0, 1fr) 62mm; align-items: baseline; }
+  .print-list :is(.work-number, .work-extra, .price) { font-size: 7.6pt; line-height: 1.3; margin: 0; white-space: nowrap; }
+  .print-list .work-name { grid-column: 2; font-size: 13pt; line-height: 1.1; }
+  .print-list .work-extra { grid-column: 3; }
+  .print-list .price { font-size: 9pt; text-align: right; }
 }

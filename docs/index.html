@@ -18,12 +18,12 @@
   <meta property="og:image:alt" content="Hambeles Ağacı — Özgen Ulukutlu">
   <!-- End exhibition preview -->
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=6">
-  <link rel="stylesheet" href="share.css?v=4">
-  <script defer src="catalog.js?v=8"></script>
-  <script defer src="app.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="share.css?v=5">
+  <script defer src="catalog.js?v=9"></script>
+  <script defer src="app.js?v=7"></script>
   <script defer src="vendor/qrcode.js"></script>
-  <script defer src="share.js?v=5"></script>
+  <script defer src="share.js?v=6"></script>
 </head>
 <body id="sergi">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -89,12 +89,20 @@
     </section>
 
     <section id="eserler" class="container collection" aria-labelledby="works-heading" tabindex="-1">
+      <div class="list-head">
+        <div>
+          <p class="eyebrow"><span data-event="title"></span> · <span data-event="kind"></span></p>
+          <p class="artist-name"></p>
+        </div>
+        <p class="list-facts"><b data-event="dates"></b><span data-event="venue"></span><span data-event="gallery"></span></p>
+      </div>
       <div class="section-top">
         <h2 id="works-heading"><span id="section-name">Eserler</span><sup id="total">34</sup></h2>
         <div class="view-controls">
           <button type="button" id="all-works" hidden data-text="all">Tüm eserler</button>
           <button type="button" id="grid-view" data-label="grid" aria-pressed="true"><svg class="icon"><use href="#i-grid"/></svg></button>
           <button type="button" id="list-view" data-label="list" aria-pressed="false"><svg class="icon"><use href="#i-list"/></svg></button>
+          <button type="button" id="print-list" data-label="printList" hidden><svg class="icon"><use href="#i-print"/></svg></button>
         </div>
       </div>
       <div id="empty" hidden>
