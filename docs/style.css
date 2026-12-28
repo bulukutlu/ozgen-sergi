@@ -346,16 +346,17 @@ dd { text-align: right; }
   :root { scroll-behavior: auto; }
   *,*::before,*::after { transition: none !important; animation: none !important; }
 }
-/* The list view prints as an A4 price list: the exhibition at the top, then one
-   work per line. 17 lines fit a page; a longer list is split evenly over two
-   pages (app.js marks where the second starts) and its lines tighten if needed.
+/* The print button prints an A4 price list: the exhibition at the top, then one
+   work per line. The lines are #list-sheet, a copy of the works that app.js
+   builds for printing, so it works from the grid as well. 17 lines fit a page;
+   a longer list is split evenly over two pages and its lines tighten if needed.
    Each page number hangs from the element at the top of its own page.
    Pages have no margin of their own (share.css), so the spacing is set here. */
-.list-head, .list-next, .list-foot { display: none; }
+.list-head, .list-next, .list-foot, #list-sheet { display: none; }
 @media print {
   .print-list body { background: white; }
   .print-list body > :not(main), .print-list main > :not(#eserler),
-  .print-list :is(.view-controls, .save, #empty) { display: none !important; }
+  .print-list :is(.view-controls, .save, #empty, #gallery) { display: none !important; }
   .print-list #eserler { position: relative; width: 210mm; min-height: 0; margin: 0; padding: 10mm 13mm 0; box-sizing: border-box; }
   .print-list .list-head { display: flex; justify-content: space-between; align-items: end; gap: 8mm; }
   .print-list .list-head .eyebrow { font-size: 6.4pt; gap: 2.5mm; }
@@ -365,7 +366,7 @@ dd { text-align: right; }
   .print-list .list-facts b { font: 600 11pt/1.3 var(--serif); letter-spacing: -.02em; color: var(--ink); }
   .print-list .section-top { margin: 4.5mm 0 2mm; }
   .print-list #works-heading { font-size: 13pt; }
-  .print-list .works.as-list { display: block; border: 0; border-top: .25mm solid #cfcbc2; }
+  .print-list #list-sheet { display: block; border: 0; border-top: .25mm solid #cfcbc2; }
   .print-list .list-next {
     display: block; position: relative; break-before: page; padding: 10mm 0 2.4mm; border-bottom: .25mm solid #cfcbc2;
     font-size: 7pt; line-height: 1.4; letter-spacing: .04em; color: var(--sub);

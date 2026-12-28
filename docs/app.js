@@ -76,6 +76,8 @@ const queryLang = new URLSearchParams(location.search).get("lang");
 let lang = (queryLang || read("lang", "tr")) === "en" ? "en" : "tr";
 let slide = 0;
 let listMode = read("list", false) === true;
+const sheet = $("#list-sheet");
+let sheetReady = false, sheetWanted = false;
 let onlyFavorites = false;
 let selected = null;
 let browsing = works;
@@ -183,6 +185,46 @@ function galleryItems(filtered) {
   // The list follows the printed catalogue. The grid groups unphotographed works below the images.
   return listMode ? items : [...items.filter(item => item.hasPhoto), ...items.filter(item => !item.hasPhoto)];
 }
+// One work as a grid card or, with list, as a line of the list.
+function card(item, list) {
+  const card = make("article", "piece");
+  card.dataset.id = item.id;
+  card.classList.toggle("row", list || !item.hasPhoto);
+  const link = make("a");
+  link.href = "#eser-" + item.id;
+  link.setAttribute("aria-label", workLabel(item));
+  const wrap = make("div", "picture");
+  if (item.hasPhoto) {
+    const img = new Image();
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = "thumbs/" + item.id + ".webp";
+    img.alt = workLabel(item);
+    wrap.append(img);
+  } else {
+    card.classList.add("pending");
+    wrap.textContent = item.no;
+  }
+  const caption = make("div", "label");
+  const text = make("div");
+  // A work without a photograph already shows its number in the picture box.
+  if (item.hasPhoto) text.append(make("span", "work-number", number(item)));
+  text.append(make("span", "work-name", title(item)));
+  const info = [item.year, item.dimensions, !item.hasPhoto && list && t("pending")]
+    .map(local).filter(Boolean).join(" · ");
+  if (info) text.append(make("span", "work-extra", info));
+  caption.append(text);
+  if (local(item.price)) caption.append(make("span", "price", local(item.price)));
+  link.append(wrap);
+  const button = make("button", "save favorite");
+  button.append($(".favorites-link .icon").cloneNode(true));
+  updateFavorite(button, item);
+  button.onclick = () => toggleFavorite(item);
+  const footer = make("div", "piece-footer");
+  footer.append(caption, button);
+  card.append(link, footer);
+  return card;
+}
 function renderGrid() {
   const items = galleryItems(onlyFavorites);
   $("#section-name").textContent = t(onlyFavorites ? "favorites" : "works");
@@ -194,65 +236,17 @@ function renderGrid() {
   const fragment = document.createDocumentFragment();
   let pendingGroup;
   for (const item of items) {
-    const card = make("article", "piece");
-    card.dataset.id = item.id;
-    card.classList.toggle("row", listMode || !item.hasPhoto);
-    const link = make("a");
-    link.href = "#eser-" + item.id;
-    link.setAttribute("aria-label", workLabel(item));
-    const wrap = make("div", "picture");
-    if (item.hasPhoto) {
-      const img = new Image();
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.src = "thumbs/" + item.id + ".webp";
-      img.alt = workLabel(item);
-      wrap.append(img);
-    } else {
-      card.classList.add("pending");
-      wrap.textContent = item.no;
-      if (!listMode && !pendingGroup) {
-        pendingGroup = make("section", "pending-group");
-        pendingGroup.append(make("h3", "", t("pendingGroup")));
-        fragment.append(pendingGroup);
-      }
+    if (!item.hasPhoto && !listMode && !pendingGroup) {
+      pendingGroup = make("section", "pending-group");
+      pendingGroup.append(make("h3", "", t("pendingGroup")));
+      fragment.append(pendingGroup);
     }
-    const caption = make("div", "label");
-    const text = make("div");
-    // A work without a photograph already shows its number in the picture box.
-    if (item.hasPhoto) text.append(make("span", "work-number", number(item)));
-    text.append(make("span", "work-name", title(item)));
-    const info = [item.year, item.dimensions, !item.hasPhoto && listMode && t("pending")]
-      .map(local).filter(Boolean).join(" · ");
-    if (info) text.append(make("span", "work-extra", info));
-    caption.append(text);
-    if (local(item.price)) caption.append(make("span", "price", local(item.price)));
-    link.append(wrap);
-    const button = make("button", "save favorite");
-    button.append($(".favorites-link .icon").cloneNode(true));
-    updateFavorite(button, item);
-    button.onclick = () => toggleFavorite(item);
-    const footer = make("div", "piece-footer");
-    footer.append(caption, button);
-    card.append(link, footer);
-    (pendingGroup || fragment).append(card);
+    (pendingGroup || fragment).append(card(item, listMode));
   }
   gallery.replaceChildren(fragment);
   gallery.classList.toggle("as-list", listMode);
-  // Printed, the list fills one A4 page up to 17 lines and is split evenly over
-  // two pages beyond that; the second page starts with a short running heading.
-  const lines = items.length > 17 ? Math.ceil(items.length / 2) : items.length;
-  gallery.style.setProperty("--lines", lines);
-  if (listMode && items.length) {
-    const pages = items.length > lines ? 2 : 1;
-    if (pages > 1) {
-      const next = make("p", "list-next", exhibition.artist + " · " + local(exhibition.title));
-      next.append(make("span", "list-foot", "2 / 2"));
-      gallery.children[lines].before(next);
-    }
-    gallery.prepend(make("p", "list-foot", "1 / " + pages));
-  }
-  $("#print-list").hidden = !listMode || !items.length;
+  sheetReady = false;
+  $("#print-list").hidden = !items.length;
   $("#grid-view").setAttribute("aria-pressed", !listMode);
   $("#list-view").setAttribute("aria-pressed", listMode);
 }
@@ -263,15 +257,41 @@ function setView(list) {
 }
 $("#grid-view").onclick = () => setView(false);
 $("#list-view").onclick = () => setView(true);
-// The list view prints as an A4 price list (see the print rules in style.css).
-// Thumbnails further down the page have not been fetched yet, so wait for them.
-const listPrint = () => document.documentElement.classList.toggle("print-list", listMode && !$("dialog[open]"));
+// The print button prints an A4 price list from either view (print rules in
+// style.css). The list is a hidden copy of the works in catalogue order, built
+// when it is needed: one page up to 17 lines, otherwise split evenly over two,
+// the second starting with a short running heading.
+function buildSheet() {
+  const items = onlyFavorites ? works.filter(item => favorites.has(item.id)) : works;
+  const lines = items.length > 17 ? Math.ceil(items.length / 2) : items.length;
+  const pages = items.length > lines ? 2 : 1;
+  const rows = items.map(item => card(item, true));
+  if (pages > 1) {
+    const next = make("p", "list-next", exhibition.artist + " · " + local(exhibition.title));
+    next.append(make("span", "list-foot", "2 / 2"));
+    rows.splice(lines, 0, next);
+  }
+  sheet.style.setProperty("--lines", lines);
+  sheet.replaceChildren(make("p", "list-foot", "1 / " + pages), ...rows);
+  sheet.querySelectorAll("img").forEach(img => { img.loading = "eager"; });
+  sheetReady = true;
+}
+// Ctrl+P prints the list from the list view and the page as it is from the grid.
+function listPrint() {
+  const on = (sheetWanted || listMode) && !$("dialog[open]");
+  if (on && !sheetReady) buildSheet();
+  document.documentElement.classList.toggle("print-list", on);
+}
 window.addEventListener("beforeprint", listPrint);
-window.addEventListener("afterprint", () => document.documentElement.classList.remove("print-list"));
+window.addEventListener("afterprint", () => {
+  sheetWanted = false;
+  document.documentElement.classList.remove("print-list");
+});
 $("#print-list").onclick = async () => {
-  const images = [...gallery.querySelectorAll("img")];
-  images.forEach(img => { img.loading = "eager"; });
-  await Promise.all([document.fonts.ready, ...images.map(img => img.decode().catch(() => {}))]);
+  if (!sheetReady) buildSheet();
+  // The thumbnails of the hidden copy have to arrive before the page is printed.
+  await Promise.all([document.fonts.ready, ...[...sheet.querySelectorAll("img")].map(img => img.decode().catch(() => {}))]);
+  sheetWanted = true;
   listPrint();
   window.print();
 };
