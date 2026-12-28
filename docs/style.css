@@ -352,7 +352,7 @@ dd { text-align: right; }
   .print-list body { background: white; }
   .print-list body > :not(main), .print-list main > :not(#eserler),
   .print-list :is(.view-controls, .save, #empty) { display: none !important; }
-  .print-list #eserler { position: relative; width: 210mm; min-height: 0; margin: 0; padding: 10mm 13mm 0; box-sizing: border-box; }
+  .print-list #eserler { outline: 0; position: relative; width: 210mm; min-height: 0; margin: 0; padding: 10mm 13mm 0; box-sizing: border-box; }
   .print-list .list-head { display: flex; justify-content: space-between; align-items: end; gap: 8mm; }
   .print-list .list-head .eyebrow { font-size: 6.4pt; gap: 2.5mm; }
   .print-list .list-head .eyebrow::before { width: 9mm; height: .3mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
